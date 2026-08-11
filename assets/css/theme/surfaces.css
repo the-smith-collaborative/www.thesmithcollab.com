@@ -1,0 +1,47 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Module: Surfaces (theme layer)
+   ==========================================================================
+   Path in @import architecture: styles/theme/surfaces.css
+   Depends on: styles/tokens/color.css
+
+   Scope: theme-scoped surface classes. Pattern source: AT&T's production
+   CSS was used to extract this architecture (theme-scoped surface
+   classes, flat component-state namespaces, fallback values in every
+   var()) — structure only, no AT&T copy or values live in this file.
+
+   Components should read color through var(--surface-fg, <fallback>)
+   style calls rather than reaching for --color-charcoal directly, so a
+   component dropped onto an unexpected surface degrades to something
+   readable instead of invisible.
+   ========================================================================== */
+
+.surface {
+  --surface-bg: var(--color-white);
+  --surface-fg: var(--color-charcoal);
+  --surface-border: var(--color-silver);
+  background: var(--surface-bg, #fff);
+  color: var(--surface-fg, #1A1A1A);
+  border: 1px solid var(--surface-border, #C4C1BC);
+}
+
+.surface-charcoal {
+  --surface-bg: var(--color-charcoal);
+  --surface-fg: var(--color-white);
+  --surface-border: var(--color-charcoal);
+}
+
+.surface-blush {
+  --surface-bg: var(--color-blush);
+  --surface-fg: var(--color-charcoal);
+  --surface-border: var(--color-blush);
+}
+
+.surface-crimson {
+  --surface-bg: var(--color-crimson);
+  --surface-fg: var(--color-white);
+  --surface-border: var(--color-crimson);
+  /* Large-text/non-text use only inside this surface — Crimson still
+     fails AA for body-sized text (4.23:1), that fact doesn't change
+     just because it's now a background instead of a foreground. */
+}

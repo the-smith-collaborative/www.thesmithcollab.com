@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Smith Collaborative | Coming Soon — Theme test</title>
+    <meta name="description"
+        content="The Smith Collaborative website is being refreshed with updated services, work, and partner information.">
+
+    <!-- Design-system fonts (per assets/css/tokens/typography.css) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+
+    <!-- Built design tokens (assets/css/main.css -> dist/styles.min.css) -->
+    <link rel="stylesheet" href="dist/styles.min.css">
+
+    <style>
+        /* --------------------------------------------------------------
+           Page-specific layout. Everything below reads its colors,
+           type, spacing and radius from the tokens loaded above rather
+           than declaring its own values — this file is the "theme
+           applied" test, not a new token source.
+           -------------------------------------------------------------- */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            background: var(--color-white);
+        }
+
+        body {
+            min-height: 100%;
+            margin: 0;
+            color: var(--color-charcoal);
+            background:
+                linear-gradient(110deg, rgba(246, 217, 220, 0.7), transparent 34%),
+                #F7F6F4;
+            font-family: var(--font-family-body);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        :focus-visible {
+            outline: var(--focus-outline-width) solid var(--focus-color);
+            outline-offset: var(--focus-outline-offset);
+        }
+
+        .page-shell {
+            width: min(100%, 1440px);
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: var(--space-8) var(--space-9) 46px;
+        }
+
+        .site-header,
+        .hero,
+        .site-footer,
+        .header-actions,
+        .cta-row,
+        .info-grid,
+        .brand-lockup {
+            display: flex;
+        }
+
+        .site-header {
+            align-items: center;
+            justify-content: space-between;
+            min-height: 84px;
+            gap: var(--space-6);
+        }
+
+        .brand-lockup {
+            align-items: center;
+            gap: var(--space-3);
+            text-decoration: none;
+        }
+
+        .brand-mark,
+        .panel-mark {
+            position: relative;
+            display: inline-grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+        }
+
+        .brand-mark img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-copy span,
+        .panel-lockup {
+            display: block;
+            font-family: var(--font-family-heading);
+            font-size: var(--font-body);
+            line-height: 1.1;
+        }
+
+        .brand-copy strong,
+        .panel-lockup strong {
+            color: var(--color-crimson);
+            font-weight: 600;
+        }
+
+        .brand-copy small,
+        .brand-panel small {
+            display: block;
+            font-size: var(--font-caption);
+            line-height: 1.3;
+        }
+
+        /* Light background (header): --color-slate is 3.49:1, fails AA
+           at caption size — use the darker gray instead. */
+        .brand-copy small {
+            color: #5B5854;
+        }
+
+        /* Dark background (Charcoal panel): --color-slate is 4.99:1
+           here, which passes — different fix would be needed only if
+           this ever moved onto Crimson. */
+        .brand-panel small {
+            color: var(--color-slate);
+        }
+
+        .header-actions {
+            align-items: center;
+            gap: var(--space-5);
+        }
+
+        .header-note {
+            display: inline-flex;
+            align-items: center;
+            min-height: 46px;
+            padding: 0 var(--space-6);
+            background: rgba(255, 255, 255, 0.78);
+            font-family: var(--font-family-body);
+            font-size: var(--font-body-sm);
+            color: var(--color-charcoal);
+        }
+
+        /* ---- Buttons — .btn/.btn-primary/.btn-secondary now ship from
+           assets/css/components/buttons.css via dist/styles.min.css;
+           this page only adds its own hero-scale sizing on top rather
+           than redefining the component. ---- */
+        .header-actions .btn,
+        .cta-row .btn {
+            min-height: 48px;
+            padding: 0 var(--space-5);
+        }
+
+        .header-actions .btn-primary,
+        .cta-row .btn-primary {
+            box-shadow: 0 14px 30px rgba(184, 35, 47, 0.18);
+        }
+
+        .cta-row .btn-secondary {
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .hero {
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-9);
+            min-height: calc(100vh - 208px);
+            padding: var(--space-7) 0 var(--space-8);
+        }
+
+        .hero-copy {
+            width: min(100%, 616px);
+        }
+
+        /* ---- Status pill — reuses the Tags component's pill shape/status
+           language (styles/theme pattern: tint bg would carry a status
+           hue; this is neutral/in-progress so it borrows t-category's
+           bordered, uncolored treatment plus a Crimson "live" dot). ---- */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            min-height: 34px;
+            margin: 0 0 var(--space-6);
+            padding: 0 var(--space-4);
+            border: 1px solid var(--color-silver);
+            border-radius: 999px;
+            background: var(--color-white);
+            font-family: var(--font-family-heading);
+            font-size: var(--font-eyebrow);
+            font-weight: var(--weight-eyebrow);
+            letter-spacing: var(--tracking-eyebrow);
+            text-transform: uppercase;
+            color: var(--color-charcoal);
+        }
+
+        .status-pill span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--color-crimson);
+        }
+
+        h1 {
+            max-width: 680px;
+            margin: 0;
+            font-family: var(--font-family-heading);
+            font-size: var(--font-display);
+            font-weight: var(--weight-display);
+            line-height: var(--leading-display);
+            letter-spacing: var(--tracking-heading);
+        }
+
+        .lede {
+            max-width: 560px;
+            margin: var(--space-5) 0 0;
+            /* --color-slate is 3.49:1 on white — fails AA for this
+               18px body text (needs 4.5:1; 18px doesn't hit the 24px
+               large-text threshold). Same fix applied to Panel/Card. */
+            color: #5B5854;
+            font-family: var(--font-family-body);
+            font-size: var(--font-body-lg);
+            line-height: var(--leading-body-lg);
+        }
+
+        .cta-row {
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-3);
+            margin-top: var(--space-5);
+        }
+
+        .info-grid {
+            gap: var(--space-3);
+            margin: var(--space-6) 0 0;
+        }
+
+        .info-grid div {
+            width: 190px;
+            min-height: 90px;
+            padding: var(--space-4) var(--space-5);
+            border: 1px solid var(--color-silver);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        .info-grid dt {
+            margin: 0 0 var(--space-2);
+            /* --color-slate is 3.49:1 on white — fails AA at 11px. */
+            color: #5B5854;
+            font-family: var(--font-family-heading);
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .info-grid dd {
+            margin: 0;
+            font-family: var(--font-family-body);
+            font-size: var(--font-body-sm);
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* ---- Dark panel — theme/surfaces.css's .surface-charcoal supplies
+           bg/fg/border; only decorative positioning stays local. ---- */
+        .brand-panel {
+            position: relative;
+            width: min(100%, 900px);
+            min-height: 560px;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 28px 70px rgba(26, 26, 26, 0.16);
+        }
+
+        .brand-panel::before,
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            top: -95px;
+            right: 76px;
+            width: 12px;
+            height: 720px;
+            background: rgba(255, 255, 255, 0.07);
+            transform: rotate(-18deg);
+        }
+
+        .brand-panel::after {
+            right: 32px;
+            background: rgba(228, 56, 75, 0.38);
+        }
+
+        .panel-mark {
+            position: absolute;
+            top: 164px;
+            left: 50%;
+            width: 96px;
+            height: 96px;
+            transform: translateX(-50%);
+        }
+
+        .panel-mark .brand-mark {
+            width: 96px;
+            height: 96px;
+        }
+
+        .panel-lockup,
+        .brand-panel>small {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        .panel-lockup {
+            top: 273px;
+            margin: 0;
+        }
+
+        .brand-panel>small {
+            top: 298px;
+        }
+
+        .panel-band {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-6);
+            min-height: 88px;
+            padding: 0 var(--space-8);
+            /* Was Crimson — white text there only cleared 4.23:1, failing
+               AA for body/caption-sized text (needs 4.5:1). Charcoal
+               matches the rest of the dark panel and gives 17.4:1. */
+            background: var(--color-charcoal);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .panel-band span {
+            font-family: var(--font-family-heading);
+            font-size: var(--font-caption);
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .panel-band p {
+            max-width: 344px;
+            margin: 0;
+            font-family: var(--font-family-body);
+            font-size: var(--font-body);
+            line-height: 1.3;
+            text-align: right;
+        }
+
+        .site-footer {
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-6);
+            /* --color-slate is 3.49:1 on white — fails AA at 14px. */
+            color: #5B5854;
+            font-family: var(--font-family-body);
+            font-size: var(--font-body-sm);
+        }
+
+        .site-footer strong {
+            font-family: var(--font-family-heading);
+            color: var(--color-charcoal);
+            font-size: var(--font-body);
+        }
+
+        .theme-test-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-4);
+            background: var(--color-charcoal);
+            color: var(--color-white);
+            font-family: var(--font-family-heading);
+            font-size: var(--font-caption);
+            letter-spacing: var(--tracking-eyebrow);
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* ---- Panel/Cards now ship from assets/css/components/cards.css
+           via dist/styles.min.css. Only page-specific spacing lives
+           here. ---- */
+        .panel {
+            margin: 0 0 var(--space-8);
+        }
+
+        /* ---- Accordion now ships from assets/css/components/
+           accordion.css via dist/styles.min.css. Only page-specific
+           section wrapper/heading styling lives here. ---- */
+        .faq {
+            margin: 0 0 var(--space-8);
+            max-width: 760px;
+        }
+
+        .faq h2 {
+            font-family: var(--font-family-heading);
+            font-weight: var(--weight-h3);
+            font-size: var(--font-h3);
+            line-height: var(--leading-h3);
+            letter-spacing: var(--tracking-heading);
+            margin: 0 0 var(--space-5);
+        }
+
+        @media (max-width: 1200px) {
+            .page-shell {
+                padding: var(--space-5);
+            }
+
+            .site-header {
+                min-height: 56px;
+            }
+
+            .brand-copy,
+            .header-note,
+            .site-footer span {
+                display: none;
+            }
+
+            .brand-mark {
+                width: 54px;
+                height: 54px;
+            }
+
+            .header-actions .btn {
+                min-height: 34px;
+                padding: 0 var(--space-4);
+                border-color: var(--color-silver);
+                border-radius: 999px;
+                color: var(--color-charcoal);
+                background: rgba(255, 255, 255, 0.76);
+                box-shadow: none;
+            }
+
+            .hero {
+                flex-direction: column;
+                justify-content: flex-start;
+                gap: var(--space-6);
+                min-height: 0;
+                padding: var(--space-6) 0 var(--space-5);
+                text-align: center;
+            }
+
+            .hero-copy {
+                width: 100%;
+            }
+
+            .status-pill {
+                display: none;
+            }
+
+            h1 {
+                margin: 0 auto;
+                font-size: 36px;
+                line-height: 1.04;
+            }
+
+            .lede {
+                margin: var(--space-5) auto 0;
+                font-size: var(--font-body);
+                line-height: 1.4;
+            }
+
+            .cta-row {
+                justify-content: center;
+                margin-top: var(--space-5);
+            }
+
+            .cta-row .btn {
+                min-width: 149px;
+            }
+
+            .brand-panel {
+                min-height: 218px;
+                border-radius: 8px;
+            }
+
+            .panel-mark {
+                top: 52px;
+                width: 64px;
+                height: 64px;
+            }
+
+            .panel-mark .brand-mark {
+                width: 64px;
+                height: 64px;
+            }
+
+            .panel-lockup {
+                top: 126px;
+                font-size: 13px;
+            }
+
+            .brand-panel>small {
+                top: 146px;
+                font-size: 10px;
+            }
+
+            .panel-band {
+                min-height: 40px;
+                justify-content: center;
+                padding: 0 var(--space-6);
+            }
+
+            .panel-band p {
+                display: none;
+            }
+
+            .info-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: var(--space-3);
+                margin-top: var(--space-5);
+            }
+
+            .info-grid div {
+                width: auto;
+                min-height: 78px;
+                padding: var(--space-3) var(--space-4);
+                text-align: left;
+            }
+
+            .info-grid div:last-child {
+                display: none;
+            }
+
+            .site-footer {
+                justify-content: center;
+                padding-top: var(--space-1);
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .page-shell {
+                padding-right: var(--space-5);
+                padding-left: var(--space-5);
+            }
+
+            .brand-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="theme-test-banner">Theme test — new design tokens applied, not the live page</div>
+    <main class="page-shell">
+        <header class="site-header" aria-label="Site header">
+            <a class="brand-lockup" href="/" aria-label="The Smith Collaborative home">
+                <span class="brand-mark" aria-hidden="true">
+                    <img src="assets/img/smith_collaborative_llc_logo.png" alt="The Smith Collaborative logo" width="48"
+                        height="48">
+                </span>
+                <span class="brand-copy">
+                    <span>The <strong>Smith</strong> Collaborative</span>
+                    <small>Limited Liability Co.</small>
+                </span>
+            </a>
+
+            <nav class="header-actions" aria-label="Contact actions">
+                <span class="header-note">Strategy. Brand. Collaboration.</span>
+                <a class="btn btn-primary"
+                    href="mailto:info@thesmithcollab.com?subject=Notify%20me%20when%20The%20Smith%20Collaborative%20launches">
+                    Notify me
+                </a>
+            </nav>
+        </header>
+
+        <section class="hero" aria-labelledby="page-title">
+            <div class="hero-copy">
+                <p class="status-pill"><span></span>Website refresh in progress</p>
+                <h1 id="page-title">The Smith Collaborative is building a sharper digital home.</h1>
+                <p class="lede">
+                    Our updated site is coming soon with a clearer look at the work,
+                    partnerships, and services behind The Smith Collaborative.
+                </p>
+
+                <div class="cta-row" aria-label="Primary contact links">
+                    <a class="btn btn-primary"
+                        href="mailto:info@thesmithcollab.com?subject=Notify%20me%20when%20The%20Smith%20Collaborative%20launches">
+                        Notify me
+                    </a>
+                    <a class="btn btn-secondary" href="mailto:info@thesmithcollab.com?subject=Website%20inquiry">
+                        Contact the team
+                    </a>
+                </div>
+
+                <dl class="info-grid">
+                    <div>
+                        <dt>Status</dt>
+                        <dd>Under construction</dd>
+                    </div>
+                    <div>
+                        <dt>Focus</dt>
+                        <dd>New services overview</dd>
+                    </div>
+                    <div>
+                        <dt>Signal</dt>
+                        <dd>Stay tuned</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <aside class="brand-panel surface surface-charcoal" aria-label="Coming soon preview">
+                <div class="panel-mark" aria-hidden="true">
+                    <span class="brand-mark" aria-hidden="true">
+                        <img src="assets/img/smith_collaborative_llc_logo_alt.png" alt="The Smith Collaborative logo"
+                            width="48" height="48">
+                    </span>
+                </div>
+                <p class="panel-lockup">The <strong>Smith</strong> Collaborative</p>
+                <small>Limited Liability Co.</small>
+                <div class="panel-band">
+                    <span>Coming soon</span>
+                    <p>A focused update for collaborators, clients, and community partners.</p>
+                </div>
+            </aside>
+        </section>
+
+        <div class="panel panel--media-right">
+            <div class="panel-media"><span class="mark">The Smith Collaborative</span></div>
+            <div class="panel-content">
+                <p class="eyebrow">Portfolio companies</p>
+                <h2>Built for partners who move fast and expect follow-through.</h2>
+                <p class="body">A closer look at how the collaborative structures new ventures, from initial
+                    strategy through brand and ongoing operating support.</p>
+                <div class="panel-actions">
+                    <a class="btn btn-primary" href="mailto:info@thesmithcollab.com?subject=Website%20inquiry">Start
+                        a conversation</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="faq">
+            <h2>Frequently asked questions</h2>
+            <div class="accordion">
+                <details class="accordion-item" open>
+                    <summary>
+                        What does The Smith Collaborative do?
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </summary>
+                    <div class="panel-inner">
+                        <div class="panel-body">
+                            <p>We structure and support new ventures end to end — strategy, brand identity, and
+                                the ongoing operating work that keeps a launch from stalling out six months in.
+                            </p>
+                        </div>
+                    </div>
+                </details>
+                <details class="accordion-item">
+                    <summary>
+                        Where are you based?
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </summary>
+                    <div class="panel-inner">
+                        <div class="panel-body">
+                            <p>Glen Allen, Virginia; Mount Clare, West Virginia; and Portmore, Jamaica — three
+                                markets, one collaborative.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="accordion-item">
+                    <summary>
+                        How do I get in touch?
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </summary>
+                    <div class="panel-inner">
+                        <div class="panel-body">
+                            <p>Email <code>info@thesmithcollab.com</code> — the "Notify me" and "Contact the
+                                team" buttons above route there too.</p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <footer class="site-footer">
+            <strong>The Smith Collaborative LLC</strong>
+            <span>Glen Allen, VA · Mount Clare, WV · Portmore, Jamaica</span>
+        </footer>
+    </main>
+</body>
+
+</html>

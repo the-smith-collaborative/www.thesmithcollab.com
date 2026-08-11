@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Cards &amp; Panels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --deep-red-hover:#961C26;
+    --blush:#F6D9DC;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+
+    --disabled-bg:#F1EFEA;
+    --disabled-text:#A39D93;
+    --disabled-border:#C4C1BC;
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-display: clamp(2.6875rem, 0.25rem + 5.0781vw, 3.5rem);
+    --weight-display: 800;
+    --leading-display: 1.15;
+    --font-h1: clamp(2.375rem, 0.5rem + 3.9062vw, 3rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --font-h2: clamp(1.875rem, 0.75rem + 2.3438vw, 2.25rem);
+    --weight-h2: 700;
+    --leading-h2: 1.25;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+
+    --focus-ring:rgba(184,35,47,0.65);
+    --focus-ring-onDark:rgba(255,255,255,0.80);
+    --radius:6px;
+
+    --space-2:.5rem;
+    --space-3:.75rem;
+    --space-4:1rem;
+    --space-5:1.5rem;
+    --space-6:2rem;
+    --space-7:3rem;
+    --space-8:4rem;
+
+    /* motion tokens — from styles/tokens/motion.css */
+    --duration-fast:120ms;
+    --duration-instant:40ms;
+    --ease-standard:cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out:cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:1040px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:70ch;line-height:1.55;margin:0 0 16px;}
+
+  .flag{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:#7A5A1E;background:#FCF3E4;
+    border:1px solid #E3B36A;border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:40px;line-height:1.6;max-width:78ch;
+  }
+  .flag .dot{width:7px;height:7px;border-radius:50%;background:#B8722A;flex-shrink:0;margin-top:6px;}
+  .flag strong{color:#5C4315;}
+
+  section{margin-bottom:56px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;display:block;margin-top:12px;max-width:70ch;}
+
+  /* ---- shared button, reused from Buttons spec so CTAs inside panels/
+     cards match the rest of the system rather than inventing new ones ---- */
+  .btn{
+    font-family:var(--font-head);font-weight:700;font-size:14px;line-height:1;
+    border-radius:var(--radius);border:1.5px solid transparent;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    padding:calc(var(--space-3) - 1.5px) calc(var(--space-4) - 1.5px);
+    transition:background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) linear;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring);}
+  .btn-primary{background:var(--deep-red);border-color:var(--deep-red);color:var(--white);}
+  .btn-primary:hover{background:var(--deep-red-hover);border-color:var(--deep-red-hover);}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--white);padding-left:0;padding-right:0;text-decoration:underline;text-underline-offset:3px;}
+  .btn-ghost.on-light{color:var(--deep-red);}
+  .btn-ghost:focus-visible{box-shadow:0 0 0 3px var(--focus-ring);}
+
+  /* ==================================================================
+     PANEL — the hero/promo block. Same structural role as a marketing
+     hero-panel (media + eyebrow + heading + body + legal + CTA), built
+     entirely from this system's own surface/type/space/radius tokens —
+     no borrowed classnames, colors, or imagery from any reference site.
+     ================================================================== */
+
+  .panel{
+    display:grid;grid-template-columns:1fr 1fr;
+    border-radius:calc(var(--radius) * 2);overflow:hidden;
+    box-shadow:0 20px 48px rgba(26,26,26,.12);
+  }
+  .panel--media-left{grid-template-columns:1fr 1fr;}
+  .panel--media-left .panel-media{order:1;}
+  .panel--media-left .panel-content{order:2;}
+  .panel--media-right .panel-media{order:2;}
+  .panel--media-right .panel-content{order:1;}
+
+  /* Media side is a token-driven color surface, not a photo — this
+     system has no photography asset pipeline yet, so panels lean on
+     the palette itself (a saturated surface + the wordmark) rather
+     than a placeholder stock image standing in for real art direction. */
+  .panel-media{
+    position:relative;min-height:280px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--charcoal);
+  }
+  .panel-media::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(135deg, rgba(228,56,75,.32), transparent 60%);
+  }
+  .panel-media .mark{
+    position:relative;font-family:var(--font-head);font-weight:800;
+    font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--white);
+    display:flex;align-items:center;gap:10px;
+  }
+  .panel-media .mark::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--crimson);}
+
+  .panel-content{
+    padding:var(--space-8);display:flex;flex-direction:column;justify-content:center;
+  }
+  .panel-content .eyebrow{margin-bottom:var(--space-3);}
+  .panel-content h2{
+    font-family:var(--font-head);font-weight:var(--weight-h2,700);
+    font-size:var(--font-h2,1.875rem);line-height:var(--leading-h2,1.25);
+    letter-spacing:var(--tracking-heading,-0.01em);margin:0 0 var(--space-3);
+  }
+  .panel-content .body{
+    font-size:var(--font-body-size,1rem);line-height:1.6;color:#5B5854;
+    margin:0 0 var(--space-5);max-width:48ch;
+  }
+  .panel-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;}
+
+  /* Dark-surface variant: content side sits on Charcoal too, so text/
+     links/focus rings switch to the on-dark tokens rather than reusing
+     the light-surface values as-is. */
+  .panel--dark .panel-content{background:var(--charcoal);color:var(--white);}
+  .panel--dark .panel-content .eyebrow{color:#C9C6C1;}
+  .panel--dark .panel-content .body{color:#D9D6D1;}
+  .panel--dark .btn-ghost:focus-visible{box-shadow:0 0 0 3px var(--focus-ring-onDark);}
+
+  /* Legal / fine-print row — small type + a disclosure-style ghost
+     button, same pairing as a "See offer details" link on a promo
+     panel, restyled with this system's caption size + Deep-Red link
+     color instead of borrowing anyone else's markup. */
+  .panel-legal{
+    display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);
+    font-size:var(--font-caption,0.75rem);color:#5B5854;line-height:1.5;
+    margin:0 0 var(--space-4);max-width:52ch;
+  }
+  .panel--dark .panel-legal{color:#ADA9A3;}
+  .panel-legal .btn-ghost{font-size:inherit;font-weight:700;}
+
+  /* ==================================================================
+     CARD — the smaller, grid-friendly unit (services, portfolio
+     companies, capabilities). Bordered/quiet at rest so a row of them
+     doesn't compete with a Panel or with status Tags on the same page.
+     ================================================================== */
+
+  .cards{display:grid;grid-template-columns:repeat(3, 1fr);gap:var(--space-5);}
+  .card{
+    display:flex;flex-direction:column;gap:var(--space-3);
+    padding:var(--space-5);border:1px solid var(--silver);border-radius:var(--radius);
+    background:var(--white);
+    /* hover lift is an "arriving" motion, so --ease-out rather than
+       --ease-standard — same reasoning as Accordion's panel-open. */
+    transition:border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .card-eyebrow{font-family:var(--font-head);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--deep-red);}
+  .card h3{font-family:var(--font-head);font-weight:700;font-size:17px;line-height:1.3;margin:0;}
+  .card p{font-size:var(--font-body-sm,0.875rem);line-height:1.55;color:#5B5854;margin:0;}
+  .card .btn-ghost.on-light{padding-left:0;margin-top:auto;}
+
+  /* Interactive card — whole card is a focusable link, so it gets a
+     real hover/focus treatment instead of only the inner text link
+     reacting (same accessibility logic as Tags' selectable variant:
+     the interactive surface should visibly react, not just its label). */
+  a.card{text-decoration:none;color:inherit;}
+  a.card:hover{border-color:var(--deep-red);box-shadow:0 10px 24px rgba(26,26,26,.08);}
+  a.card:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring);border-color:var(--deep-red);}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:78ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+
+  /* Motion module's global reduced-motion behavior, redeclared here
+     since this is a self-contained demo and doesn't load dist/styles.min.css. */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+  }
+
+  @media (max-width: 860px){
+    .panel{grid-template-columns:1fr;}
+    .panel-media{min-height:180px;}
+    .panel-content{padding:var(--space-6);}
+    .cards{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Cards &amp; Panels</p>
+  <h1>Cards &amp; Panels</h1>
+  <p class="sub">Two units for the same job at different scales: Panel is the full-width promo block (media + eyebrow + heading + body + legal + CTA); Card is the smaller, grid-friendly unit for listing services or portfolio companies. Both are built entirely from this system's existing tokens and components — Buttons' <code>.btn</code>, Surfaces' Charcoal/Blush/Crimson logic, and the locked type/space/radius scale — nothing borrowed from any reference site's classnames, colors, or imagery.</p>
+
+  <div class="flag">
+    <span class="dot"></span>
+    <span><strong>On imagery:</strong> this system has no photography pipeline yet, so Panel's media side is a token-driven color surface (Charcoal + a Crimson gradient wash + the wordmark) rather than a placeholder stock photo. Swap in real art direction later without touching the content-side markup.</span>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Panel — media right, light content</h2><span class="tag">EYEBROW / H2 / BODY / LEGAL + DISCLOSURE / CTA</span></div>
+    <div class="panel panel--media-right">
+      <div class="panel-media"><span class="mark">The Smith Collaborative</span></div>
+      <div class="panel-content">
+        <p class="eyebrow">Portfolio companies</p>
+        <h2>Built for partners who move fast and expect follow-through.</h2>
+        <p class="body">A closer look at how the collaborative structures new ventures, from initial strategy through brand and ongoing operating support.</p>
+        <p class="panel-legal">
+          Availability varies by engagement and region.
+          <button class="btn-ghost on-light" type="button" aria-expanded="false">See engagement details</button>
+        </p>
+        <div class="panel-actions">
+          <a class="btn btn-primary" href="mailto:info@thesmithcollab.com?subject=Website%20inquiry">Start a conversation</a>
+        </div>
+      </div>
+    </div>
+    <span class="cap">Legal/fine-print row pairs a Slate caption with a Deep-Red text-button disclosure — same role as a "See offer details" toggle, sized and colored from this system's own caption + link tokens instead of a borrowed pattern.</span>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Panel — media left, dark surface</h2><span class="tag">CHARCOAL CONTENT SIDE — ON-DARK TOKENS</span></div>
+    <div class="panel panel--media-left panel--dark">
+      <div class="panel-media"><span class="mark">The Smith Collaborative</span></div>
+      <div class="panel-content">
+        <p class="eyebrow">Now hiring</p>
+        <h2>Three markets, one collaborative.</h2>
+        <p class="body">Glen Allen, Virginia · Mount Clare, West Virginia · Portmore, Jamaica. Open roles across strategy, brand, and operations.</p>
+        <div class="panel-actions">
+          <a class="btn btn-primary" href="mailto:info@thesmithcollab.com?subject=Careers%20inquiry">View open roles</a>
+          <button class="btn-ghost" type="button">Learn about our markets</button>
+        </div>
+      </div>
+    </div>
+    <span class="cap">Same Panel structure, Charcoal on both sides. Eyebrow/body switch to the on-dark text colors and the ghost button's focus ring switches to the white-based <code>--focus-ring-onDark</code> token — the same surface-scoped override Buttons/Focus-outline already use on Charcoal and Crimson.</span>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Cards — grid unit</h2><span class="tag">BORDERED / QUIET AT REST · WHOLE CARD IS THE LINK</span></div>
+    <div class="cards">
+      <a class="card" href="#" aria-label="Strategy — read more">
+        <span class="card-eyebrow">Strategy</span>
+        <h3>Positioning &amp; growth planning</h3>
+        <p>Structuring new ventures from the first conversation through launch, with a clear view of who each one is for.</p>
+        <span class="btn-ghost on-light">Read more</span>
+      </a>
+      <a class="card" href="#" aria-label="Brand — read more">
+        <span class="card-eyebrow">Brand</span>
+        <h3>Identity &amp; collateral</h3>
+        <p>Naming, visual identity, and the working system behind it — built to hold up past the first launch asset.</p>
+        <span class="btn-ghost on-light">Read more</span>
+      </a>
+      <a class="card" href="#" aria-label="Operations — read more">
+        <span class="card-eyebrow">Operations</span>
+        <h3>Ongoing collaboration</h3>
+        <p>Standing support after launch — the "collaborative" part of the name, not a one-time engagement.</p>
+        <span class="btn-ghost on-light">Read more</span>
+      </a>
+    </div>
+    <span class="cap">Border goes Deep-Red and the card lifts slightly on hover/focus — the whole <code>&lt;a&gt;</code> is the interactive target, not just the "Read more" text, so hover/focus state is never invisible to a mouse or keyboard user scanning the row.</span>
+  </section>
+
+  <p class="footer-note">
+    Panel and Card intentionally don't share a base class — Panel is full-bleed, two-zone, and CTA-driven (closer to Buttons' territory); Card is bordered, grid-native, and link-driven (closer to Tags' quiet/bordered treatment). Both pull their color logic from Surfaces rather than inventing new fills: Panel's dark variant is literally Charcoal, the same token Buttons and the site's dark hero panel already use — see <code>index-theme-test.html</code> for a live instance against the real built stylesheet.<br>
+    Next up per the original queue: whatever the coming-soon page needs next.
+  </p>
+
+</div>
+</body>
+</html>

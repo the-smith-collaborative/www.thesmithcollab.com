@@ -1,0 +1,31 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Entry point
+   ==========================================================================
+   Authored with native @import for organization during development.
+   Do NOT link this file directly in production — native CSS @import is
+   render-blocking and serial (each import is its own network request
+   before the browser can continue). Run `npm run build:css` to resolve
+   every @import and ship the single bundled, minified file it produces
+   at dist/styles.min.css instead. See build/README.md.
+
+   Import order matters: tokens before theme before components, since
+   surfaces.css consumes color.css's custom properties, and every
+   component consumes tokens (and Cards consumes Buttons directly —
+   Panel's CTA is a .btn).
+   ========================================================================== */
+
+@import "tokens/typography.css";
+@import "tokens/color.css";
+@import "tokens/spacing.css";
+@import "tokens/state.css";
+@import "tokens/motion.css";
+@import "theme/surfaces.css";
+@import "components/buttons.css";
+@import "components/form-fields.css";
+@import "components/toggle-switch.css";
+@import "components/tags.css";
+@import "components/tabs.css";
+@import "components/overlay-scrim.css";
+@import "components/cards.css";
+@import "components/accordion.css";

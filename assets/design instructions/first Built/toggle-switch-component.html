@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Toggle switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --deep-red-hover:#961C26;
+    --deep-red-soft:#CB8790;
+    --blush:#F6D9DC;
+    --silver:#C4C1BC;
+    --field-border:#8C8983;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+
+    --field-disabled-bg:#F1EFEA;
+    --field-disabled-text:#A39D93;
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-h1: clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-caption: 0.75rem;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+
+    --focus-ring:rgba(184,35,47,.65);
+    --radius:6px;
+
+    /* motion tokens — from styles/tokens/motion.css */
+    --duration-fast:120ms;
+    --ease-standard:cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:920px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:1.125rem;color:#5B5854;max-width:64ch;line-height:1.55;margin:0 0 16px;}
+
+  .flag{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:#7A5A1E;background:#FCF3E4;
+    border:1px solid #E3B36A;border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:40px;line-height:1.6;max-width:76ch;
+  }
+  .flag .dot{width:7px;height:7px;border-radius:50%;background:#B8722A;flex-shrink:0;margin-top:6px;}
+  .flag strong{color:#5C4315;}
+
+  section{margin-bottom:52px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;}
+  .cell{display:flex;flex-direction:column;gap:10px;}
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;max-width:180px;}
+
+  /* ---------- Toggle ---------- */
+  /* Off-state fill is --field-border (Slate), not a bordered/transparent
+     track — matches Form fields' rule that Slate, not Silver, is what
+     clears 3:1 for interactive component boundaries. Reads as a filled
+     control at a glance rather than an empty box. */
+  .toggle{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:6px;border-radius:var(--radius);
+    cursor:pointer;user-select:none;position:relative;
+  }
+  .toggle:not(:has(input:disabled)):hover{background:var(--blush);}
+  .toggle input{position:absolute;opacity:0;width:44px;height:24px;margin:0;cursor:pointer;}
+
+  .track{
+    width:44px;height:24px;border-radius:999px;
+    background:var(--field-border);position:relative;flex-shrink:0;
+    transition:background var(--duration-fast) var(--ease-standard);
+  }
+  .thumb{
+    width:18px;height:18px;border-radius:50%;background:var(--white);
+    position:absolute;top:3px;left:3px;
+    box-shadow:0 1px 2px rgba(26,26,26,.25);
+    transition:transform var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
+  }
+  .toggle:hover input:not(:disabled):not(:checked) ~ .track{background:var(--deep-red-soft);}
+  .toggle input:checked ~ .track{background:var(--deep-red);}
+  .toggle input:checked ~ .track .thumb{transform:translateX(20px);}
+  .toggle:hover input:checked:not(:disabled) ~ .track{background:var(--deep-red-hover);}
+  .toggle input:focus-visible ~ .track{box-shadow:0 0 0 3px var(--focus-ring);}
+  .toggle input:disabled ~ .track{background:var(--silver);}
+  .toggle input:disabled ~ .track .thumb{background:var(--field-disabled-bg);box-shadow:none;}
+  .toggle input:disabled ~ .label-text{color:var(--field-disabled-text);}
+  .toggle:has(input:disabled){cursor:not-allowed;}
+
+  .label-text{font-family:var(--font-body);font-size:14.5px;color:var(--charcoal);line-height:1.3;}
+  .label-stack{display:flex;flex-direction:column;gap:1px;}
+  .label-stack .helper{font-size:12px;color:#5B5854;}
+
+  .field-list{display:flex;flex-direction:column;gap:2px;}
+  .toggle-row{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:10px 6px;border-radius:var(--radius);
+  }
+  .toggle-row:not(:has(input:disabled)):hover{background:var(--blush);}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:76ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+
+  /* Motion module's global reduced-motion behavior, redeclared here
+     since this is a self-contained demo and doesn't load dist/styles.min.css. */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Toggle switch</p>
+  <h1>Toggle switch</h1>
+  <p class="sub">Binary on/off control — track and thumb, not a styled checkbox. Same radius, focus ring, and hover language (Blush row hover, Deep-Red fill) as Checkbox &amp; Radio in Form fields, since a toggle is functionally a selection control with a different shape, not a different system. Hover any enabled switch for a soft rose preview; tab to see the focus ring.</p>
+
+  <div class="flag">
+    <span class="dot"></span>
+    <span><strong>Rebuilt in this system's palette:</strong> the original draft of this file used an unrelated pine-green token set (<code>--primary:#26463E</code>, Space Grotesk/IBM Plex Mono) that was never reconciled with the locked Deep-Red/Charcoal palette used everywhere else. This version replaces that with the real tokens — Deep-Red fill, Blush hover, Open Sans/Elms Sans — so it's consistent with Buttons, Form fields, and everything else in the system.</span>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>States</h2><span class="tag">OFF / ON / DISABLED (BOTH)</span></div>
+    <div class="row">
+      <div class="cell">
+        <label class="toggle"><input type="checkbox"><span class="track"><span class="thumb"></span></span><span class="label-text">Off</span></label>
+        <span class="cap">default — hover for soft rose preview</span>
+      </div>
+      <div class="cell">
+        <label class="toggle"><input type="checkbox" checked><span class="track"><span class="thumb"></span></span><span class="label-text">On</span></label>
+        <span class="cap">checked — fill: Deep-Red, hover deepens further</span>
+      </div>
+      <div class="cell">
+        <label class="toggle"><input type="checkbox" disabled><span class="track"><span class="thumb"></span></span><span class="label-text">Off</span></label>
+        <span class="cap">disabled — off</span>
+      </div>
+      <div class="cell">
+        <label class="toggle"><input type="checkbox" checked disabled><span class="track"><span class="thumb"></span></span><span class="label-text">On</span></label>
+        <span class="cap">disabled — on, locked</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Applied — settings list</h2><span class="tag">LABEL + HELPER, RIGHT-ALIGNED SWITCH</span></div>
+    <div class="field-list" style="max-width:420px;">
+      <label class="toggle-row">
+        <span class="label-stack">
+          <span class="label-text">Email me about new partnerships</span>
+          <span class="helper">Roughly one email a week.</span>
+        </span>
+        <span class="toggle" style="padding:0;">
+          <input type="checkbox" checked>
+          <span class="track"><span class="thumb"></span></span>
+        </span>
+      </label>
+      <label class="toggle-row">
+        <span class="label-stack">
+          <span class="label-text">Show archived projects</span>
+          <span class="helper">Applies to every company in this list.</span>
+        </span>
+        <span class="toggle" style="padding:0;">
+          <input type="checkbox">
+          <span class="track"><span class="thumb"></span></span>
+        </span>
+      </label>
+      <label class="toggle-row">
+        <span class="label-stack">
+          <span class="label-text">Auto-renew engagement</span>
+          <span class="helper">Managed by your organization.</span>
+        </span>
+        <span class="toggle" style="padding:0;">
+          <input type="checkbox" checked disabled>
+          <span class="track"><span class="thumb"></span></span>
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <p class="footer-note">
+    Shares --field-border (Slate) for the off-state track, --deep-red-soft for the hover-only preview, --blush for row hover, and the standard box-shadow focus ring — the same tokens Checkbox &amp; Radio use in Form fields, just applied to a pill-shaped track instead of a box/circle. The row itself keeps --radius even though the track is fully rounded — a toggle track is a near-universal pill shape, the one control in this system where "pill" isn't a stylistic choice, it's what a toggle is.
+  </p>
+
+</div>
+</body>
+</html>

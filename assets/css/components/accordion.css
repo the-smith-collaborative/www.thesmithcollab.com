@@ -1,0 +1,150 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Component: Accordion
+   ==========================================================================
+   Path in @import architecture: styles/components/accordion.css
+   (site copy lives at assets/css/components/accordion.css)
+   Depends on: tokens/color.css, tokens/typography.css, tokens/spacing.css,
+   tokens/state.css, tokens/motion.css
+
+   Canonical implementation — see assets/design instructions/first
+   Built/smith-collaborative-accordion.html for the reference demo and
+   full rationale (why <details>/<summary> over a button+JS toggle,
+   why open/close use different easing curves).
+
+   Built on native <details>/<summary>: expand/collapse, keyboard
+   operation, and the state a screen reader announces all come from
+   the element itself — no JS, no ARIA plumbing to keep in sync.
+   ========================================================================== */
+
+.accordion {
+  border-top: 1px solid var(--color-silver, #C4C1BC);
+}
+
+.accordion-item {
+  border-bottom: 1px solid var(--color-silver, #C4C1BC);
+}
+
+.accordion-item > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4, 1rem);
+  padding: var(--space-4, 1rem) var(--space-2, .5rem);
+  cursor: pointer;
+  font-family: var(--font-family-heading, sans-serif);
+  font-weight: 600;
+  font-size: var(--font-body, 1rem);
+  line-height: 1.4;
+  color: var(--color-charcoal, #1A1A1A);
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.accordion-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion-item > summary:hover {
+  color: var(--color-deep-red, #B8232F);
+}
+
+.accordion-item > summary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+  border-radius: var(--radius, 6px);
+}
+
+.accordion-item .chev {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-slate, #8C8983);
+  /* Rotation runs on --duration-base so it finishes together with the
+     panel below; stays on --ease-standard since a rotation isn't
+     itself an arrival/departure. */
+  transition:
+    transform var(--duration-base, 180ms) var(--ease-standard, ease),
+    color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.accordion-item[open] > summary .chev {
+  transform: rotate(180deg);
+  color: var(--color-deep-red, #B8232F);
+}
+
+.accordion-item > summary:hover .chev {
+  color: var(--color-deep-red, #B8232F);
+}
+
+/* Grid-rows trick animates the panel open/close without JS measuring
+   its real height. Opening/closing intentionally use different
+   curves: --ease-out (fast start, gentle stop) on open reads as
+   "arriving," --ease-in (slow start, quick finish) on close reads as
+   "leaving." */
+.accordion-item .panel-inner {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-base, 180ms) var(--ease-in, ease);
+}
+
+.accordion-item[open] .panel-inner {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--duration-base, 180ms) var(--ease-out, ease);
+}
+
+.accordion-item .panel-body {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.accordion-item .panel-body > p {
+  margin: 0;
+  padding: 0 var(--space-2, .5rem) var(--space-4, 1rem);
+  font-size: var(--font-body-sm, 0.875rem);
+  line-height: 1.6;
+  /* same AA-safe gray used for Panel/Card body copy — --color-slate
+     only clears 3.49:1, fine for the chevron icon above, not for text. */
+  color: #5B5854;
+  max-width: 64ch;
+}
+
+/* Disabled item — same flat disabled tokens as Buttons/Form fields.
+   Not collapsible; keeps its chevron so the row doesn't look broken,
+   just inert. */
+.accordion-item.is-disabled > summary {
+  color: var(--disabled-text, #A39D93);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.accordion-item.is-disabled .chev {
+  color: var(--disabled-text, #A39D93);
+}
+
+/* Bordered/card variant — same items, wrapped in a container border +
+   radius instead of the page-flush top/bottom rule. */
+.accordion--card {
+  border: 1px solid var(--color-silver, #C4C1BC);
+  border-radius: var(--radius, 6px);
+  overflow: hidden;
+}
+
+.accordion--card .accordion-item {
+  border-bottom: 1px solid var(--color-silver, #C4C1BC);
+}
+
+.accordion--card .accordion-item:last-child {
+  border-bottom: none;
+}
+
+.accordion--card .accordion-item > summary {
+  padding-left: var(--space-4, 1rem);
+  padding-right: var(--space-4, 1rem);
+}
+
+.accordion--card .accordion-item .panel-body > p {
+  padding-left: var(--space-4, 1rem);
+  padding-right: var(--space-4, 1rem);
+}

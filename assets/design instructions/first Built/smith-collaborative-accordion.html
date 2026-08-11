@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Accordion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+
+    --disabled-bg:#F1EFEA;
+    --disabled-text:#A39D93;
+    --disabled-border:#C4C1BC;
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-h1: clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+
+    --focus-ring:rgba(184,35,47,.65);
+    --radius:6px;
+
+    --space-2:.5rem;
+    --space-3:.75rem;
+    --space-4:1rem;
+    --space-5:1.5rem;
+
+    /* motion tokens — from styles/tokens/motion.css */
+    --duration-fast:120ms;
+    --duration-base:180ms;
+    --ease-standard:cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out:cubic-bezier(0, 0, 0.2, 1);
+    --ease-in:cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:760px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:66ch;line-height:1.55;margin:0 0 16px;}
+
+  .flag{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:#7A5A1E;background:#FCF3E4;
+    border:1px solid #E3B36A;border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:40px;line-height:1.6;max-width:74ch;
+  }
+  .flag .dot{width:7px;height:7px;border-radius:50%;background:#B8722A;flex-shrink:0;margin-top:6px;}
+  .flag strong{color:#5C4315;}
+
+  section{margin-bottom:56px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;display:block;margin-top:16px;max-width:66ch;}
+
+  /* ==================================================================
+     ACCORDION — built on <details>/<summary> rather than a button +
+     JS toggle: keyboard operation (Enter/Space, and Tab to move past
+     it), the expanded/collapsed state, and the semantics a screen
+     reader needs all come from the element itself, with zero JS and
+     no extra ARIA plumbing to keep in sync by hand.
+     ================================================================== */
+
+  .accordion{
+    border-top:1px solid var(--silver);
+  }
+  .accordion-item{
+    border-bottom:1px solid var(--silver);
+  }
+
+  /* Default marker (triangle) removed in both engines so the custom
+     chevron is the only disclosure indicator. */
+  .accordion-item > summary{list-style:none;}
+  .accordion-item > summary::-webkit-details-marker{display:none;}
+
+  .accordion-item > summary{
+    display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);
+    padding:var(--space-4) var(--space-2);cursor:pointer;
+    font-family:var(--font-head);font-weight:600;
+    font-size:var(--font-body-size,1rem);line-height:1.4;color:var(--charcoal);
+    -webkit-tap-highlight-color:transparent;
+    transition:color var(--duration-fast) var(--ease-standard);
+  }
+  .accordion-item > summary:hover{color:var(--deep-red);}
+  .accordion-item > summary:focus-visible{
+    outline:none;box-shadow:0 0 0 3px var(--focus-ring);border-radius:var(--radius);
+  }
+
+  .accordion-item .chev{
+    flex-shrink:0;width:18px;height:18px;color:var(--slate);
+    /* Rotation isn't an arrival/departure on its own, so it stays on
+       --ease-standard — but it runs on --duration-base, same speed as
+       the panel below, so the chevron and the panel finish together. */
+    transition:transform var(--duration-base) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  }
+  .accordion-item[open] > summary .chev{transform:rotate(180deg);color:var(--deep-red);}
+  .accordion-item > summary:hover .chev{color:var(--deep-red);}
+
+  /* Panel fades/slides in on open — a plain height:auto jump reads as
+     a glitch; this keeps it cheap (no JS height measurement) using a
+     grid-rows trick instead of animating height directly. Opening and
+     closing intentionally use different curves, not just different
+     endpoints: --ease-out (fast start, gentle stop) for opening reads
+     as "arriving," --ease-in (slow start, quick finish) for closing
+     reads as "leaving" — the same pairing Motion documents. */
+  .accordion-item .panel-inner{
+    display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows var(--duration-base) var(--ease-in);
+  }
+  .accordion-item[open] .panel-inner{
+    grid-template-rows:1fr;
+    transition:grid-template-rows var(--duration-base) var(--ease-out);
+  }
+  .accordion-item .panel-body{
+    overflow:hidden;min-height:0;
+  }
+  .accordion-item .panel-body > p{
+    margin:0;padding:0 var(--space-2) var(--space-4);
+    font-size:var(--font-body-sm,0.875rem);line-height:1.6;color:#5B5854;max-width:64ch;
+  }
+
+  /* Disabled item — same flat disabled tokens as Buttons/Form fields,
+     not a one-off opacity value. Not collapsible; summary keeps its
+     chevron so the row doesn't look broken, just inert. */
+  .accordion-item.is-disabled > summary{
+    color:var(--disabled-text);cursor:not-allowed;pointer-events:none;
+  }
+  .accordion-item.is-disabled .chev{color:var(--disabled-text);}
+
+  /* Bordered/card variant — same items, wrapped in a container border
+     + radius instead of the page-flush top/bottom rule border. Useful
+     inside a Card or Panel rather than as a full-width page section. */
+  .accordion--card{
+    border:1px solid var(--silver);border-radius:var(--radius);overflow:hidden;
+  }
+  .accordion--card .accordion-item{border-bottom:1px solid var(--silver);}
+  .accordion--card .accordion-item:last-child{border-bottom:none;}
+  .accordion--card .accordion-item > summary{padding-left:var(--space-4);padding-right:var(--space-4);}
+  .accordion--card .accordion-item .panel-body > p{padding-left:var(--space-4);padding-right:var(--space-4);}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:74ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+
+  /* Motion module's global reduced-motion behavior, redeclared here
+     since this is a self-contained demo and doesn't load dist/styles.min.css. */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Accordion</p>
+  <h1>Accordion</h1>
+  <p class="sub">Built on native <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code> — expand/collapse, keyboard operation, and the state a screen reader announces all come from the element itself. Styling only adds the chevron, the hover/focus color, and the divider rule; nothing here re-implements behavior the browser already provides for free.</p>
+
+  <div class="flag">
+    <span class="dot"></span>
+    <span><strong>Why not a button + JS toggle:</strong> that pattern needs <code>aria-expanded</code>, <code>aria-controls</code>, and a matching <code>id</code> kept in sync by hand, plus script to move focus and toggle a class. <code>&lt;details&gt;</code> gets the same result — including "collapsed by default," multiple open at once, and Enter/Space activation — with none of that bookkeeping.</span>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Default — page-flush</h2><span class="tag">TOP/BOTTOM DIVIDER RULES · FIRST ITEM OPEN</span></div>
+    <div class="accordion">
+      <details class="accordion-item" open>
+        <summary>
+          What does The Smith Collaborative do?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="panel-inner"><div class="panel-body">
+          <p>We structure and support new ventures end to end — strategy, brand identity, and the ongoing operating work that keeps a launch from stalling out six months in.</p>
+        </div></div>
+      </details>
+      <details class="accordion-item">
+        <summary>
+          Where are you based?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="panel-inner"><div class="panel-body">
+          <p>Glen Allen, Virginia; Mount Clare, West Virginia; and Portmore, Jamaica — three markets, one collaborative.</p>
+        </div></div>
+      </details>
+      <details class="accordion-item">
+        <summary>
+          How do I get in touch?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="panel-inner"><div class="panel-body">
+          <p>Email <code>info@thesmithcollab.com</code> — the "Notify me" and "Contact the team" buttons on the coming-soon page route there too.</p>
+        </div></div>
+      </details>
+      <details class="accordion-item is-disabled">
+        <summary>
+          Careers FAQ (opening soon)
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="panel-inner"><div class="panel-body"><p>—</p></div></div>
+      </details>
+    </div>
+    <span class="cap">Grid-rows animates the open/close instead of <code>height</code>, so there's no JS measuring the panel's real height first — CSS handles the transition on its own. Disabled item keeps its chevron but drops pointer/keyboard interaction and switches to the same flat disabled-text token Buttons and Form fields use.</span>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Card variant</h2><span class="tag">BORDERED CONTAINER — FOR USE INSIDE A CARD/PANEL</span></div>
+    <div class="accordion accordion--card">
+      <details class="accordion-item" open>
+        <summary>
+          Do you take on solo-founder engagements?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="panel-inner"><div class="panel-body">
+          <p>Yes — engagement size varies, and it's scoped per conversation rather than a fixed package.</p>
+        </div></div>
+      </details>
+      <details class="accordion-item">
+        <summary>
+          What's the typical timeline?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="panel-inner"><div class="panel-body">
+          <p>Depends on scope — this is one of the first things we lock down together before work starts.</p>
+        </div></div>
+      </details>
+    </div>
+    <span class="cap">Same markup and CSS classes, just wrapped in <code>.accordion--card</code> — border/radius on the container, inner divider rules only between items instead of a full-bleed top/bottom rule.</span>
+  </section>
+
+  <p class="footer-note">
+    Chevron rotates 180° on <code>[open]</code> and switches from Slate to Deep-Red — same hover/active color logic as Buttons' Ghost variant, so "this is interactive and it's open" reads consistently with the rest of the system rather than introducing a new color meaning. Focus ring on the summary row reuses <code>--focus-ring</code> unchanged; no on-dark variant included yet since no dark-surface accordion instance exists on the site so far — add one the same way Panel's dark variant was added, if that changes.
+  </p>
+
+</div>
+</body>
+</html>

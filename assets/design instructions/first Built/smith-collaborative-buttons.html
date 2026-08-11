@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Buttons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --deep-red-hover:#961C26;
+    --deep-red-active:#7A171E;
+    --blush:#F6D9DC;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+
+    --status-error:#E4384B;  /* crimson — reserved for alert/status signaling, kept off Primary's Deep-Red */
+
+    --disabled-bg:#F1EFEA;
+    --disabled-text:#A39D93;
+    --disabled-border:#C4C1BC;   /* = silver */
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-h1: clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+
+    --focus-ring:rgba(184,35,47,0.65);   /* deep-red, AA-safe primary */
+    --focus-ring-danger:rgba(228,56,75,0.85);
+    --radius:6px;
+
+    --space-2:.5rem;
+    --space-3:.75rem;
+    --space-4:1rem;
+    --space-5:1.5rem;
+
+    /* motion tokens — from styles/tokens/motion.css */
+    --duration-fast:120ms;
+    --duration-instant:40ms;
+    --ease-standard:cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:960px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:62ch;line-height:1.55;margin:0 0 40px;}
+
+  .flag{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:#7A5A1E;background:#FCF3E4;
+    border:1px solid #E3B36A;border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:40px;line-height:1.6;max-width:74ch;
+  }
+  .flag .dot{width:7px;height:7px;border-radius:50%;background:#B8722A;flex-shrink:0;margin-top:6px;}
+  .flag strong{color:#5C4315;}
+
+  section{margin-bottom:56px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;}
+  .cell{display:flex;flex-direction:column;gap:10px;}
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;}
+
+  /* button base */
+  .btn{
+    font-family:var(--font-head);font-weight:700;font-size:14px;line-height:1;
+    border-radius:var(--radius);border:1.5px solid transparent;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:calc(var(--space-3) - 1.5px) calc(var(--space-4) - 1.5px);
+    /* Color/border on --duration-fast + --ease-standard (Motion module);
+       transform stays on --duration-instant and linear on purpose — the
+       press-down should read as a mechanical click, not an eased move. */
+    transition:background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) linear;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring);}
+
+  /* Disabled = flat, colorless, same tokens as Form fields — not opacity.
+     Dimming a solid Primary fill and dimming a thin Danger border by the
+     same percentage don't read the same way, so a shared opacity value
+     was never going to look consistent. Text/icon color is universal;
+     background/border are set per variant so Ghost — which has no fill
+     or border in any other state — doesn't gain one just because it's
+     disabled. Loading is exempted below: it's "busy," not "unavailable,"
+     and needs to keep its real color for the spinner to read against. */
+  .btn:disabled{color:var(--disabled-text);cursor:not-allowed;transform:none;}
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-danger:disabled{background:var(--disabled-bg);border-color:var(--disabled-border);}
+  .btn-danger:disabled svg{stroke:var(--disabled-text);}
+
+  .btn.is-loading:disabled{color:inherit;cursor:wait;}
+  .btn-primary.is-loading:disabled{background:var(--deep-red);border-color:var(--deep-red);color:var(--white);}
+
+  .btn-primary{background:var(--deep-red);border-color:var(--deep-red);color:var(--white);}
+  .btn-primary:hover:not(:disabled){background:var(--deep-red-hover);border-color:var(--deep-red-hover);}
+  .btn-primary:active:not(:disabled){background:var(--deep-red-active);}
+
+  .btn-secondary{background:var(--white);border-color:var(--charcoal);color:var(--charcoal);}
+  .btn-secondary:hover:not(:disabled){background:var(--blush);}
+  .btn-secondary:active:not(:disabled){background:#EFC3C8;}
+
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--deep-red);padding-left:var(--space-2);padding-right:var(--space-2);}
+  .btn-ghost:hover:not(:disabled){background:var(--blush);}
+  .btn-ghost:active:not(:disabled){background:#EFC3C8;}
+
+  .btn-sm{padding:calc(var(--space-2) - 1.5px) calc(var(--space-3) - 1.5px);font-size:12.5px;}
+  .btn-lg{padding:calc(var(--space-4) - 1.5px) calc(var(--space-5) - 1.5px);font-size:15px;}
+
+  .btn svg{width:15px;height:15px;flex-shrink:0;}
+
+  .spinner{
+    width:14px;height:14px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .card{background:var(--white);border:1px solid var(--silver);border-radius:var(--radius);padding:22px;max-width:460px;}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .card-head .opt{font-size:11px;color:#5B5854;}
+  .card-head .name{font-family:var(--font-head);font-weight:700;font-size:15px;}
+  .card .swatchbar{height:8px;border-radius:2px;margin-bottom:18px;}
+  .card .btns{display:flex;gap:10px;flex-wrap:wrap;}
+
+  /* Danger: outline-only, never a solid fill — Primary is the system's one
+     solid-red button. Crimson handles the border and icon (non-text, 3:1 is
+     enough), Deep-Red handles the label text (needs 4.5:1, Crimson doesn't
+     clear it). Icon is mandatory, not decorative — it's doing real work
+     telling this apart from Secondary at a glance. */
+  .btn-danger{background:var(--white);border-color:var(--crimson);color:var(--deep-red);}
+  .btn-danger svg{stroke:var(--crimson);}
+  .btn-danger:hover:not(:disabled){background:var(--blush);}
+  .btn-danger:active:not(:disabled){background:#EFC3C8;}
+  .btn-danger:focus-visible{box-shadow:0 0 0 3px var(--focus-ring-danger);}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:76ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+
+  /* Motion module's global reduced-motion behavior, redeclared here
+     since this is a self-contained demo and doesn't load dist/styles.min.css. */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Buttons</p>
+  <h1>Buttons</h1>
+  <p class="sub">Built on the foundations file: Open Sans for the label (button text reads as a small headline, not body copy), same fluid-scale radius token, spacing pulled from --space-2 through --space-5 rather than one-off padding values.</p>
+
+  <div class="flag">
+    <span class="dot"></span>
+    <span><strong>Resolved:</strong> Primary uses <strong>Deep Red</strong>, not Crimson — Crimson fails AA at body-button text sizes (4.23:1), Deep Red clears it comfortably (6.32:1). Destructive was flagged as confusable with Primary (both read as "the red button") and has been rebuilt outline-only with a mandatory icon — Primary is now the system's <em>only</em> solid-red-fill button. Crimson still appears on Destructive, but only for the border and icon (non-text, 3:1 is enough), never for the fill or the label text, which is Deep-Red.</span>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Variants</h2><span class="tag">PRIMARY (DEEP RED) / SECONDARY / GHOST</span></div>
+    <div class="row">
+      <div class="cell"><button class="btn btn-primary">Get started</button><span class="cap">btn-primary</span></div>
+      <div class="cell"><button class="btn btn-secondary">See our companies</button><span class="cap">btn-secondary</span></div>
+      <div class="cell"><button class="btn btn-ghost">Learn more</button><span class="cap">btn-ghost</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Sizes</h2><span class="tag">SM / MD (DEFAULT) / LG · SPACING TOKENS</span></div>
+    <div class="row">
+      <div class="cell"><button class="btn btn-primary btn-sm">Get started</button><span class="cap">sm — space-2/space-3</span></div>
+      <div class="cell"><button class="btn btn-primary">Get started</button><span class="cap">md — space-3/space-4</span></div>
+      <div class="cell"><button class="btn btn-primary btn-lg">Get started</button><span class="cap">lg — space-4/space-5</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Icon + label</h2><span class="tag">16PX ICON, 8PX GAP</span></div>
+    <div class="row">
+      <div class="cell">
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Start the conversation</button>
+        <span class="cap">leading icon</span>
+      </div>
+      <div class="cell">
+        <button class="btn btn-secondary">Explore pricing<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13M7 11l5 5 5-5M4 21h16"/></svg></button>
+        <span class="cap">trailing icon</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Disabled &amp; loading</h2><span class="tag">TWO DIFFERENT STATES, NOT ONE</span></div>
+    <div class="row">
+      <div class="cell"><button class="btn btn-primary" disabled>Get started</button><span class="cap">disabled</span></div>
+      <div class="cell"><button class="btn btn-secondary" disabled>See our companies</button><span class="cap">disabled</span></div>
+      <div class="cell"><button class="btn btn-primary is-loading" disabled><span class="spinner"></span>Submitting…</button><span class="cap">loading — exempt from flat-disabled, stays Deep-Red so the spinner reads</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Destructive</h2><span class="tag">OUTLINE ONLY · ICON MANDATORY</span></div>
+    <div class="card">
+      <div class="card-head"><span class="name">Two reds, two jobs</span><span class="opt">border/icon · text</span></div>
+      <div class="swatchbar" style="background:linear-gradient(to right, var(--crimson) 50%, var(--deep-red) 50%)"></div>
+      <p style="font-size:12px;color:#5B5854;margin:0 0 16px;line-height:1.5;">Crimson (border, icon) doesn't clear AA for text — so it never carries the label. Deep-Red (text) does, at 6.32:1 — same pairing logic as everywhere else in this system.</p>
+      <div class="btns">
+        <button class="btn btn-danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          Cancel engagement
+        </button>
+        <button class="btn btn-danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          Remove
+        </button>
+        <button class="btn btn-danger" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          Cancel engagement
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer-note">
+    Primary intentionally diverges from AT&amp;T-Pine: Deep Red fill / white text, Charcoal for secondary, Blush as the shared hover tint across secondary, ghost, and destructive — outline-style buttons all share one hover language regardless of border color. Focus ring color is Deep Red at low opacity rather than a neutral gray, keeping the ring visibly on-brand.<br>
+    Destructive was rebuilt from a solid-Crimson fill to outline + mandatory icon, so Primary stays the system's only solid-red button — hue was never a reliable enough signal on its own to separate "main action" from "irreversible action." This also fixed a second collision: Foundations had --status-error set to Deep-Red, identical to Primary; it's now Crimson, matching the border/icon role Crimson already plays here.<br>
+    Disabled was rebuilt from a universal opacity(.45) to the same flat --disabled-bg/--disabled-text/--disabled-border tokens Form fields uses — one disabled system, not two. Ghost keeps a transparent background even disabled, since it's never filled in any other state either. Loading is deliberately exempt: it's "busy," not "unavailable," so it keeps real color for the spinner to read against.<br>
+    Next up per the original queue: tags, tabs, overlay/scrim.
+  </p>
+
+</div>
+</body>
+</html>

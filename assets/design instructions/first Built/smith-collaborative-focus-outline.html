@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Focus outline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --deep-red-hover:#961C26;
+    --blush:#F6D9DC;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+    --field-border:#8C8983;   /* slate — corrected from silver, see Form fields flag: silver is ~1.8:1 on white, under the 3:1 UI-component minimum */
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-h1: clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+    --radius:6px;
+    --space-3:.75rem;
+    --space-4:1rem;
+
+    /* ---- Focus tokens ---- */
+    --focus-color:var(--deep-red);
+    --focus-ring:rgba(184,35,47,.65);          /* default: light surfaces */
+    --focus-ring-strong:rgba(184,35,47,.80);   /* small controls (checkbox-sized) needing more punch */
+    --focus-outline-width:2px;
+    --focus-outline-offset:2px;
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:960px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:64ch;line-height:1.55;margin:0 0 16px;}
+
+  .flag{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:#7A5A1E;background:#FCF3E4;
+    border:1px solid #E3B36A;border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:40px;line-height:1.6;max-width:74ch;
+  }
+  .flag .dot{width:7px;height:7px;border-radius:50%;background:#B8722A;flex-shrink:0;margin-top:6px;}
+  .flag strong{color:#5C4315;}
+
+  section{margin-bottom:56px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+
+  .row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;}
+  .cell{display:flex;flex-direction:column;gap:10px;}
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;max-width:200px;}
+
+  /* ---- Sample controls to tab through ---- */
+  .btn{
+    font-family:var(--font-head);font-weight:700;font-size:14px;
+    border-radius:var(--radius);border:1.5px solid var(--deep-red);
+    background:var(--deep-red);color:var(--white);cursor:pointer;
+    padding:calc(var(--space-3) - 1.5px) calc(var(--space-4) - 1.5px);
+  }
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring);}
+
+  .field{
+    font-family:var(--font-body);font-size:var(--font-body-size, 1rem);color:var(--charcoal); /* was 14px — same iOS zoom-trap bug as Form fields */
+    border:1.5px solid var(--field-border);border-radius:var(--radius);
+    padding:10px 13px;width:220px;
+  }
+  .field:focus-visible{outline:none;border-color:var(--focus-color);box-shadow:0 0 0 3px var(--focus-ring);}
+
+  .chip{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:5px;border:1.5px solid var(--field-border);background:var(--white);
+  }
+  .chip:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring-strong);}
+
+  .link{color:var(--deep-red);font-weight:600;text-decoration:underline;text-underline-offset:3px;border-radius:3px;}
+  .link:focus-visible{outline:var(--focus-outline-width) solid var(--focus-color);outline-offset:var(--focus-outline-offset);}
+
+  .card{
+    display:block;text-align:left;width:220px;
+    background:var(--white);border:1.5px solid var(--field-border);border-radius:var(--radius);
+    padding:16px;cursor:pointer;font-family:var(--font-body);
+  }
+  .card h3{font-family:var(--font-head);font-weight:700;font-size:14px;margin:0 0 4px;}
+  .card p{font-size:12.5px;color:#5B5854;margin:0;}
+  .card:focus-visible{outline:var(--focus-outline-width) solid var(--focus-color);outline-offset:var(--focus-outline-offset);}
+
+  /* ---- Surface-scoped focus ring ---- */
+  .surface{
+    --surface-bg:var(--white);--surface-fg:var(--charcoal);--surface-border:var(--silver);
+    background:var(--surface-bg, #fff);color:var(--surface-fg, #1A1A1A);
+    border:1px solid var(--surface-border, #C4C1BC);
+    border-radius:var(--radius);padding:20px;
+    display:flex;flex-direction:column;gap:12px;align-items:flex-start;
+  }
+  .surface h3{font-family:var(--font-head);font-weight:700;font-size:14px;margin:0;}
+  .surface-charcoal{--surface-bg:var(--charcoal);--surface-fg:var(--white);--surface-border:var(--charcoal);--focus-ring:rgba(255,255,255,.80);}
+  .surface-crimson{--surface-bg:var(--crimson);--surface-fg:var(--white);--surface-border:var(--crimson);--focus-ring:rgba(255,255,255,.80);}
+  .surface-blush{--surface-bg:var(--blush);--surface-fg:var(--charcoal);--surface-border:var(--blush);}
+
+  .surface-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;}
+
+  .swatch-legend{display:flex;flex-direction:column;gap:10px;max-width:60ch;}
+  .legend-row{display:flex;align-items:center;gap:12px;font-size:13px;}
+  .legend-row .tok{font-family:monospace;font-size:12px;color:#5B5854;width:190px;flex-shrink:0;}
+  .legend-row .demo-ring{width:36px;height:36px;border-radius:50%;background:var(--white);border:1.5px solid var(--silver);box-shadow:0 0 0 3px var(--legend-color, transparent);}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:76ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Focus outline</p>
+  <h1>Focus outline</h1>
+  <p class="sub">Tab through this page to see every example live — nothing here is a static screenshot. Two patterns, chosen by shape rather than by preference: a box-shadow ring for filled controls (buttons, inputs, small chips), and a solid offset outline for things a ring would clip or that sit inline in text (links, cards).</p>
+
+  <div class="flag">
+    <span class="dot"></span>
+    <span><strong>Flagging, not deciding:</strong> the ring's opacity (35% / 55% deep-red) hasn't been checked against a contrast tool for WCAG 2.4.11 non-text contrast (3:1 against the adjacent background) on every surface it can land on — I sized it to look reasonable, not measured it. Worth a real contrast-checker pass in Figma before this locks, same as the open Open Sans SemiBold sizing check from Foundations. <strong>Update:</strong> the sample input/chip/card borders on this page were on Silver (~1.8:1, fails the 3:1 UI-component minimum) — now on the corrected --field-border (Slate) token from Form fields.</span>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Tokens</h2><span class="tag">DEEP RED, NOT CRIMSON — SAME AA LOGIC AS BUTTONS</span></div>
+    <div class="swatch-legend">
+      <div class="legend-row"><span class="tok">--focus-ring</span><span class="demo-ring" style="--legend-color:rgba(184,35,47,.65)"></span><span>default — buttons, inputs</span></div>
+      <div class="legend-row"><span class="tok">--focus-ring-strong</span><span class="demo-ring" style="--legend-color:rgba(184,35,47,.80)"></span><span>small controls — needs more area to read at a glance</span></div>
+      <div class="legend-row"><span class="tok">--focus-outline-width / offset</span><span class="demo-ring" style="border:2px solid var(--deep-red);box-shadow:none;"></span><span>2px solid, 2px offset — links, cards</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Pattern: box-shadow ring</h2><span class="tag">TAB THROUGH — BUTTON, INPUT, CHIP</span></div>
+    <div class="row">
+      <div class="cell"><button class="btn">Get started</button><span class="cap">--focus-ring, 3px</span></div>
+      <div class="cell"><input class="field" type="text" placeholder="you@company.com"><span class="cap">border switches to --focus-color, ring layers on top</span></div>
+      <div class="cell"><span class="chip" tabindex="0">✓</span><span class="cap">--focus-ring-strong — small target, needs the higher-opacity variant to stay legible</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Pattern: solid outline</h2><span class="tag">TAB THROUGH — INLINE LINK, CARD</span></div>
+    <p style="font-size:14px;max-width:56ch;line-height:1.6;">Read more about <a class="link" href="#" onclick="return false;">our internship program</a> and how consulting funds the ventures we hold.</p>
+    <div class="row">
+      <div class="cell">
+        <a class="card" href="#" onclick="return false;" tabindex="0">
+          <h3>Joyce Realty</h3>
+          <p>Real estate flips, affordable housing, construction-based training.</p>
+        </a>
+        <span class="cap">outline, not ring — a box-shadow ring gets clipped by the card's own border-radius edge at this size</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>By surface</h2><span class="tag">RING COLOR INHERITS FROM THE SURFACE CLASS</span></div>
+    <div class="surface-demo">
+      <div class="surface">
+        <h3>Paper</h3>
+        <button class="btn">Get started</button>
+      </div>
+      <div class="surface surface-charcoal">
+        <h3>Charcoal</h3>
+        <button class="btn">Get started</button>
+      </div>
+      <div class="surface surface-blush">
+        <h3>Blush</h3>
+        <button class="btn">Get started</button>
+      </div>
+      <div class="surface surface-crimson">
+        <h3>Crimson</h3>
+        <button class="btn">Get started</button>
+      </div>
+    </div>
+    <span class="cap" style="margin-top:10px;display:block;max-width:60ch;">Tab to each button. On Paper and Blush, the button keeps its own deep-red ring. On Charcoal and Crimson, <code>--focus-ring</code> is overridden inside the surface class to a white-based glow — the same deep-red ring would sit too close in value to those backgrounds to read as a focus indicator at all.</span>
+  </section>
+
+  <p class="footer-note">
+    This is the payoff of the surface-scoped architecture from Foundations: the button's own CSS never checks what surface it's on — <code>var(--focus-ring)</code> just resolves differently depending which surface class wraps it. Same component, no per-instance overrides.<br>
+    Next up per the queue: form fields, disabled states, tags, tabs, overlay/scrim.
+  </p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Tags</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --blush:#F6D9DC;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+
+    --status-success:#2E7D5B; --status-success-tint:#E3F1EA;
+    --status-warning:#B8722A; --status-warning-tint:#FBEEDD;
+    --status-error:#E4384B;   --status-error-tint:#F6D9DC;   /* = blush, already crimson's tint */
+    --status-info:#2E6199;    --status-info-tint:#E4EDF5;
+    --status-neutral:#6B675F; --status-neutral-tint:#EFEDE9;
+
+    --focus-ring:rgba(184,35,47,.65);
+    --field-border:#8C8983;
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-h1: clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+    --radius:6px;
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:960px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:66ch;line-height:1.55;margin:0 0 16px;}
+
+  .flag{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:#7A5A1E;background:#FCF3E4;
+    border:1px solid #E3B36A;border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:40px;line-height:1.6;max-width:76ch;
+  }
+  .flag .dot{width:7px;height:7px;border-radius:50%;background:#B8722A;flex-shrink:0;margin-top:6px;}
+
+  section{margin-bottom:52px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;display:block;margin-top:12px;max-width:64ch;}
+
+  /* ---- base tag shape — full pill, not --radius.
+     Different case from the segmented control: that was one joined
+     boundary standing in for a button group, so it matched Buttons'
+     rectangle. A tag is a standalone, individually-bounded token —
+     the opposite situation — and at ~24px tall, 6px doesn't read as
+     "soft corners," it just reads as a slightly-rounded rectangle,
+     closer to a tiny button than a tag. Pill is the legible choice
+     here, padding adjusted slightly wider to keep the pill from
+     looking pinched on short labels. ---- */
+  .t{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--font-head);font-weight:600;font-size:12.5px;
+    padding:5px 12px;border-radius:999px;
+    border:1px solid transparent;line-height:1.2;white-space:nowrap;
+  }
+  .t-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+  /* status tags: tint bg + colored dot (non-text, 3:1 is enough) + charcoal text (always safe) */
+  .t-success{background:var(--status-success-tint);color:var(--charcoal);}
+  .t-success .t-dot{background:var(--status-success);}
+  .t-warning{background:var(--status-warning-tint);color:var(--charcoal);}
+  .t-warning .t-dot{background:var(--status-warning);}
+  .t-error{background:var(--status-error-tint);color:var(--charcoal);}
+  .t-error .t-dot{background:var(--status-error);}
+  .t-info{background:var(--status-info-tint);color:var(--charcoal);}
+  .t-info .t-dot{background:var(--status-info);}
+  .t-neutral{background:var(--status-neutral-tint);color:var(--charcoal);}
+  .t-neutral .t-dot{background:var(--status-neutral);}
+
+  /* category tags: neutral, bordered, no status meaning */
+  .t-category{background:var(--white);border-color:var(--field-border);color:var(--charcoal);}
+
+  /* removable tags */
+  .t-removable{background:var(--white);border-color:var(--field-border);color:var(--charcoal);padding-right:5px;}
+  .t-x{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:16px;height:16px;border-radius:50%;border:none;background:transparent;
+    cursor:pointer;color:var(--slate);margin-left:2px;
+  }
+  .t-x svg{width:11px;height:11px;}
+  .t-x:hover{background:var(--blush);color:var(--deep-red);}
+  .t-x:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring);}
+
+  /* selectable / filter tags — checkbox underneath, chip on top */
+  .t-select{position:relative;cursor:pointer;background:var(--white);border-color:var(--field-border);color:var(--charcoal);}
+  .t-select input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .t-select:hover input:not(:disabled):not(:checked) ~ *{border-color:var(--deep-red);}
+  .t-select:has(input:checked){background:var(--deep-red);border-color:var(--deep-red);color:var(--white);}
+  .t-select:hover:has(input:checked){background:#961C26;border-color:#961C26;}
+  .t-select:has(input:focus-visible){box-shadow:0 0 0 3px var(--focus-ring);}
+  .t-select:has(input:disabled){background:#F1EFEA;border-color:#C4C1BC;color:#A39D93;cursor:not-allowed;}
+  .t-select .t-check{width:12px;height:12px;opacity:0;transform:scale(.6);transition:opacity .12s ease, transform .12s ease;}
+  .t-select:has(input:checked) .t-check{opacity:1;transform:scale(1);}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:76ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+
+  /* Motion module's global reduced-motion behavior, redeclared here
+     since this is a self-contained demo and doesn't load dist/styles.min.css. */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Tags</p>
+  <h1>Tags</h1>
+  <p class="sub">Shape is a full pill here, not --radius — a deliberate reversal of the segmented-control call, not an inconsistency with it. That control was one joined boundary standing in for a button group, so matching Buttons' rectangle made sense. A tag is the opposite: a standalone, individually-bounded token, and at this size 6px reads as an undersized rectangle rather than an intentionally soft one. Three kinds: status (semantic, tinted), category (neutral, informational), and interactive (removable / selectable).</p>
+
+  <div class="flag">
+    <span class="dot"></span>
+    <span><strong>Building on an open item:</strong> the five status hues are still marked "proposed, not locked" in Foundations, and the four tint backgrounds here (success/warning/info/neutral — error tint reuses the already-locked Blush) are my own construction on top of that, not confirmed values. If the status hues change, these tints need to be regenerated to match.</span>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Status tags</h2><span class="tag">TINT BG + COLORED DOT + CHARCOAL TEXT</span></div>
+    <div class="row">
+      <span class="t t-success"><span class="t-dot"></span>Active</span>
+      <span class="t t-warning"><span class="t-dot"></span>At risk</span>
+      <span class="t t-error"><span class="t-dot"></span>Blocked</span>
+      <span class="t t-info"><span class="t-dot"></span>In review</span>
+      <span class="t t-neutral"><span class="t-dot"></span>Archived</span>
+    </div>
+    <span class="cap">Text is always Charcoal, never the status hue — sidesteps checking all five hues for AA individually, since none of them ever have to carry text. The dot only needs 3:1, which every one of these clears easily even before they're locked.</span>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Category tags</h2><span class="tag">NEUTRAL, INFORMATIONAL — NO STATUS MEANING</span></div>
+    <div class="row">
+      <span class="t t-category">Workforce Development</span>
+      <span class="t t-category">Montego Analytics</span>
+      <span class="t t-category">Affordable Housing</span>
+      <span class="t t-category">Internship Program</span>
+    </div>
+    <span class="cap">Bordered, not filled — visually quieter than status tags on purpose, so a page mixing both doesn't read every label as a status signal.</span>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Removable</h2><span class="tag">DISMISSIBLE — E.G. ACTIVE FILTERS</span></div>
+    <div class="row">
+      <span class="t t-removable">Samsung
+        <button class="t-x" aria-label="Remove Samsung filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </span>
+      <span class="t t-removable">Under $500
+        <button class="t-x" aria-label="Remove Under $500 filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </span>
+    </div>
+    <span class="cap">The × is its own focusable, tabbable button — not just a click zone painted onto the tag — so it gets a real focus ring and doesn't accidentally dismiss on a tap meant for the tag itself.</span>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Selectable</h2><span class="tag">FILTER CHIPS — CHECKBOX UNDERNEATH</span></div>
+    <div class="row">
+      <label class="t t-select"><input type="checkbox" checked><svg class="t-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5L6.2 11.5L13 4.5"/></svg>Free shipping</label>
+      <label class="t t-select"><input type="checkbox"><svg class="t-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5L6.2 11.5L13 4.5"/></svg>In stock</label>
+      <label class="t t-select"><input type="checkbox" disabled><svg class="t-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5L6.2 11.5L13 4.5"/></svg>Clearance</label>
+    </div>
+    <span class="cap">Selected = Deep-Red fill, same "this is chosen" color as checked checkboxes and focused inputs elsewhere — a real hidden checkbox drives it, so it's keyboard- and screen-reader-accessible without any custom ARIA.</span>
+  </section>
+
+  <p class="footer-note">
+    Status and category tags intentionally look different (filled-tint vs. bordered) so mixing them on one page — a subsidiary tag next to a project-status tag — doesn't force the reader to guess which one is semantic. Interactive tags (removable, selectable) stay bordered like category tags at rest, only picking up color once they're acted on.<br>
+    Next up: tabs, overlay/scrim.
+  </p>
+
+</div>
+</body>
+</html>

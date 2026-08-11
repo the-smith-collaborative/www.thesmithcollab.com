@@ -1,0 +1,41 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Module: Spacing & Layout
+   ==========================================================================
+   Path in @import architecture: styles/tokens/spacing.css
+
+   Scope: spacing scale and corner radius. No color, no type — this
+   module is dimension-only, per the same decoupling rule typography
+   and color follow.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------
+   1. Spacing scale — 4px base, rem units
+   -------------------------------------------------------------------- */
+
+:root {
+  --space-0: 0;
+  --space-1: .25rem;  /* 4px  */
+  --space-2: .5rem;   /* 8px  */
+  --space-3: .75rem;  /* 12px */
+  --space-4: 1rem;    /* 16px */
+  --space-5: 1.5rem;  /* 24px */
+  --space-6: 2rem;    /* 32px */
+  --space-7: 3rem;    /* 48px */
+  --space-8: 4rem;    /* 64px */
+  --space-9: 6rem;    /* 96px */
+}
+
+
+/* --------------------------------------------------------------------
+   2. Corner radius — one shared value for containers and joined
+   controls (buttons, fields, cards, segmented/tab-adjacent controls).
+   Tags and the toggle-switch track intentionally do NOT use this token
+   — see styles/theme note in each component's own file; a pill shape
+   for those is functional/semantic, not a radius-scale decision.
+   -------------------------------------------------------------------- */
+
+:root {
+  --radius: 6px;
+}

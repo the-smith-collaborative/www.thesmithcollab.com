@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Foundations: Color, Type &amp; Spacing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ---- Brand primitives (locked) ---- */
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --blush:#F6D9DC;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+
+    /* ---- Status colors — PROPOSED, not yet locked. See flag below. ---- */
+    --status-success:#2E7D5B;
+    --status-warning:#B8722A;
+    --status-error:#E4384B;   /* crimson — was deep-red, but Buttons locked Deep-Red to Primary only; see flag below */
+    --status-info:#2E6199;
+    --status-neutral:#6B675F;
+
+    /* ---- Type ---- */
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* ---- Type scale — from styles/tokens/typography.css, the real
+       two-segment fluid scale, not the single-segment approximation
+       this file originally shipped with. Segment A (mobile 320px ->
+       tablet 768px) below; segment B (tablet -> desktop 1024px,
+       holds flat beyond) in the @media block right after :root. ---- */
+    --font-display: clamp(2.25rem, 1.9375rem + 1.5625vw, 2.6875rem);
+    --font-h1:      clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --font-h2:      clamp(1.625rem, 1.4464rem + 0.8929vw, 1.875rem);
+    --font-h3:      clamp(1.375rem, 1.2857rem + 0.4464vw, 1.5rem);
+    --font-h4:      clamp(1.1875rem, 1.1429rem + 0.2232vw, 1.25rem);
+    --font-h5:      1.0625rem;
+    --font-h6:      0.9375rem;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --font-eyebrow: 0.8125rem;
+
+    --weight-display: 800;
+    --weight-h1: 700;
+    --weight-h2: 700;
+    --weight-h3: 600;
+    --weight-h4: 600;
+    --weight-h5: 600;
+    --weight-h6: 600;
+    --weight-eyebrow: 700;
+
+    --leading-display: 1.15;
+    --leading-h1: 1.15;
+    --leading-h2: 1.25;
+    --leading-h3: 1.25;
+    --leading-h4: 1.3;
+    --leading-h5: 1.35;
+    --leading-h6: 1.35;
+    --leading-eyebrow: 1.2;
+    --leading-body-lg: 1.6;
+    --leading-body: 1.6;
+    --leading-body-sm: 1.5;
+    --leading-caption: 1.4;
+
+    --tracking-heading: -0.01em;
+    --tracking-eyebrow: 0.08em;
+
+    /* ---- Spacing scale — 4px base ---- */
+    --space-0:0;
+    --space-1:.25rem;  /* 4px  */
+    --space-2:.5rem;   /* 8px  */
+    --space-3:.75rem;  /* 12px */
+    --space-4:1rem;    /* 16px */
+    --space-5:1.5rem;  /* 24px */
+    --space-6:2rem;    /* 32px */
+    --space-7:3rem;    /* 48px */
+    --space-8:4rem;    /* 64px */
+    --space-9:6rem;    /* 96px */
+
+    --radius:6px;
+  }
+
+  @media (min-width:768px){
+    :root{
+      /* Segment B: tablet (768px) -> desktop (1024px), holds flat beyond */
+      --font-display: clamp(2.6875rem, 0.25rem + 5.0781vw, 3.5rem);
+      --font-h1:      clamp(2.375rem, 0.5rem + 3.9062vw, 3rem);
+      --font-h2:      clamp(1.875rem, 0.75rem + 2.3438vw, 2.25rem);
+      --font-h3:      clamp(1.5rem, 0.75rem + 1.5625vw, 1.75rem);
+      --font-h4:      clamp(1.25rem, 0.875rem + 0.7812vw, 1.375rem);
+      --font-h5:      clamp(1.0625rem, 0.875rem + 0.3906vw, 1.125rem);
+      --font-h6:      clamp(0.9375rem, 0.75rem + 0.3906vw, 1rem);
+    }
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:980px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:62ch;line-height:1.55;margin:0 0 16px;}
+
+  .flag{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:#7A5A1E;background:#FCF3E4;
+    border:1px solid #E3B36A;border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:44px;line-height:1.6;max-width:70ch;
+  }
+  .flag .dot{width:7px;height:7px;border-radius:50%;background:#B8722A;flex-shrink:0;margin-top:6px;}
+  .flag strong{color:#5C4315;}
+
+  section{margin-bottom:56px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+
+  /* ---- Color swatches ---- */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:28px;}
+  .swatch{border:1px solid var(--silver);border-radius:var(--radius);overflow:hidden;}
+  .swatch .chip{height:64px;}
+  .swatch .meta{padding:10px 12px;background:var(--white);}
+  .swatch .name{font-family:var(--font-head);font-weight:700;font-size:13px;}
+  .swatch .hex{font-size:11.5px;color:#5B5854;margin-top:2px;}
+  .aa{
+    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;
+    padding:2px 6px;border-radius:3px;margin-top:6px;
+  }
+  .aa.pass{background:#E4F1EA;color:#1E6B45;}
+  .aa.fail{background:#FBE7E7;color:#A3272C;}
+
+  .status-row{display:flex;flex-wrap:wrap;gap:14px;}
+  .status-chip{
+    display:flex;align-items:center;gap:8px;
+    border:1px dashed var(--silver);border-radius:999px;
+    padding:7px 14px;font-size:13px;
+  }
+  .status-chip .dot{width:10px;height:10px;border-radius:50%;}
+
+  /* ---- Type specimen ---- */
+  .type-row{display:flex;align-items:baseline;gap:20px;padding:14px 0;border-bottom:1px solid #EFEDE8;}
+  .type-row:last-child{border-bottom:none;}
+  .type-row .tlabel{width:110px;flex-shrink:0;font-size:11px;color:#5B5854;letter-spacing:.03em;}
+  .type-row .sample{font-family:var(--font-head);color:var(--charcoal);}
+  .type-row.body .sample{font-family:var(--font-body);font-weight:400;}
+  .t-display{font-size:var(--font-display);font-weight:var(--weight-display);line-height:var(--leading-display);letter-spacing:var(--tracking-heading);}
+  .t-h1{font-size:var(--font-h1);font-weight:var(--weight-h1);line-height:var(--leading-h1);letter-spacing:var(--tracking-heading);}
+  .t-h2{font-size:var(--font-h2);font-weight:var(--weight-h2);line-height:var(--leading-h2);letter-spacing:var(--tracking-heading);}
+  .t-h3{font-size:var(--font-h3);font-weight:var(--weight-h3);line-height:var(--leading-h3);letter-spacing:var(--tracking-heading);}
+  .t-h4{font-size:var(--font-h4);font-weight:var(--weight-h4);line-height:var(--leading-h4);letter-spacing:var(--tracking-heading);}
+  .t-h5{font-size:var(--font-h5);font-weight:var(--weight-h5);line-height:var(--leading-h5);letter-spacing:var(--tracking-heading);}
+  .t-h6{font-size:var(--font-h6);font-weight:var(--weight-h6);line-height:var(--leading-h6);letter-spacing:var(--tracking-heading);}
+  .t-body-lg{font-size:var(--font-body-lg);line-height:var(--leading-body-lg);}
+  .t-body{font-size:var(--font-body-size);line-height:var(--leading-body);}
+  .t-body-sm{font-size:var(--font-body-sm);line-height:var(--leading-body-sm);color:#5B5854;}
+  .t-caption{font-size:var(--font-caption);line-height:var(--leading-caption);color:#5B5854;}
+
+  /* ---- Spacing ruler ---- */
+  .space-list{display:flex;flex-direction:column;gap:10px;}
+  .space-row{display:flex;align-items:center;gap:16px;}
+  .space-row .tok{width:110px;flex-shrink:0;font-size:12px;color:#5B5854;}
+  .space-row .bar{height:16px;background:var(--crimson);border-radius:2px;}
+  .space-row .px{width:60px;flex-shrink:0;font-size:11.5px;color:#5B5854;text-align:right;}
+
+  /* ---- Surface-scoped architecture demo ---- */
+  .surface-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+  .surface{
+    --surface-bg: var(--white);
+    --surface-fg: var(--charcoal);
+    --surface-border: var(--silver);
+    background:var(--surface-bg, #fff);
+    color:var(--surface-fg, #1A1A1A);
+    border:1px solid var(--surface-border, #C4C1BC);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+  .surface h3{font-family:var(--font-head);font-weight:700;font-size:15px;margin:0 0 6px;}
+  .surface p{font-size:13px;line-height:1.5;margin:0;color:var(--surface-fg, #1A1A1A);opacity:.85;}
+  .surface-charcoal{--surface-bg:var(--charcoal);--surface-fg:var(--white);--surface-border:var(--charcoal);}
+  .surface-blush{--surface-bg:var(--blush);--surface-fg:var(--charcoal);--surface-border:var(--blush);}
+  .surface-crimson{--surface-bg:var(--crimson);--surface-fg:var(--white);--surface-border:var(--crimson);}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:76ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Design tokens</p>
+  <h1>Foundations: Color, Type &amp; Spacing</h1>
+  <p class="sub">Base token layer for the Smith Collaborative site — separate system from the AT&amp;T-inspired component library, different brand entirely. Surface-scoped: components read <code>--surface-bg</code> / <code>--surface-fg</code> / <code>--surface-border</code> rather than raw palette values, so a component dropped on a different surface class re-themes automatically.</p>
+
+  <div class="flag">
+    <span class="dot"></span>
+    <span><strong>Not locked yet:</strong> the five status colors don't have confirmed hex values on record, so the four below (success / warning / info / neutral) are my proposal, not a decision — flagging for sign-off rather than treating them as settled. Error is set to Crimson, not Deep Red — Deep Red is reserved for Primary in Buttons, and reusing it here would have created the same red-on-red confusion that came up on the destructive button.</span>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Brand palette</h2><span class="tag">LOCKED · WITH AA FLAGS FOR BODY-SIZED TEXT ON WHITE</span></div>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:var(--crimson)"></div><div class="meta"><div class="name">Crimson</div><div class="hex">#E4384B</div><span class="aa fail">FAILS AA · 4.23:1</span></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--deep-red)"></div><div class="meta"><div class="name">Deep Red</div><div class="hex">#B8232F</div><span class="aa pass">PASSES AA · 6.32:1</span></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--blush)"></div><div class="meta"><div class="name">Blush</div><div class="hex">#F6D9DC</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--silver)"></div><div class="meta"><div class="name">Silver</div><div class="hex">#C4C1BC</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--slate)"></div><div class="meta"><div class="name">Slate</div><div class="hex">#8C8983</div><span class="aa fail">FAILS AA · 3.49:1</span></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--charcoal)"></div><div class="meta"><div class="name">Charcoal</div><div class="hex">#1A1A1A</div><span class="aa pass">PASSES AA · 17.9:1</span></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--white);border-bottom:1px solid var(--silver)"></div><div class="meta"><div class="name">White</div><div class="hex">#FFFFFF</div></div></div>
+    </div>
+    <p style="font-size:12.5px;color:#5B5854;max-width:70ch;">Ratios computed against white. Crimson and Slate both fail AA for body-sized text — use them for large text (18px+/14px+ bold), fills with white text considered separately, borders, and decorative accents only. Deep Red and Charcoal are the safe choices for body-sized copy.</p>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Status colors — proposed</h2><span class="tag">PENDING CONFIRMATION</span></div>
+    <div class="status-row">
+      <span class="status-chip"><span class="dot" style="background:var(--status-success)"></span>Success · #2E7D5B</span>
+      <span class="status-chip"><span class="dot" style="background:var(--status-warning)"></span>Warning · #B8722A</span>
+      <span class="status-chip"><span class="dot" style="background:var(--status-error)"></span>Error · #E4384B (= Crimson)</span>
+      <span class="status-chip"><span class="dot" style="background:var(--status-info)"></span>Info · #2E6199</span>
+      <span class="status-chip"><span class="dot" style="background:var(--status-neutral)"></span>Neutral · #6B675F</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Type scale</h2><span class="tag">OPEN SANS (HEAD) / ELMS SANS (BODY) · FLUID CLAMP()</span></div>
+    <div class="type-row"><span class="tlabel">Display · 800</span><span class="sample t-display">Build the plan</span></div>
+    <div class="type-row"><span class="tlabel">H1 · 700</span><span class="sample t-h1">Build the plan</span></div>
+    <div class="type-row"><span class="tlabel">H2 · 700</span><span class="sample t-h2">Build the plan</span></div>
+    <div class="type-row"><span class="tlabel">H3 · 600</span><span class="sample t-h3">Build the plan</span></div>
+    <div class="type-row"><span class="tlabel">H4 · 600</span><span class="sample t-h4">Build the plan</span></div>
+    <div class="type-row"><span class="tlabel">H5 · 600</span><span class="sample t-h5">Build the plan</span></div>
+    <div class="type-row"><span class="tlabel">H6 · 600</span><span class="sample t-h6">Build the plan</span></div>
+    <div class="type-row body"><span class="tlabel">Body lg</span><span class="sample t-body-lg">Consulting and company-building aren't separate here — they feed each other.</span></div>
+    <div class="type-row body"><span class="tlabel">Body</span><span class="sample t-body">Consulting and company-building aren't separate here — they feed each other.</span></div>
+    <div class="type-row body"><span class="tlabel">Body sm</span><span class="sample t-body-sm">Consulting and company-building aren't separate here — they feed each other.</span></div>
+    <div class="type-row body"><span class="tlabel">Caption</span><span class="sample t-caption">SUBSIDIARY · MONTEGO ANALYTICS</span></div>
+    <p style="font-size:12.5px;color:#5B5854;max-width:70ch;margin-top:16px;">Resolved: Open Sans SemiBold (600) at the H5–H6 range (15–18px) confirmed legible. 600 is a moderate weight, not a heavy one — the actual risk zone for small-size letterform clogging is 800/900, which this scale reserves for Display only, well above where crowding could happen. No change to weight or scale.</p>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Spacing scale</h2><span class="tag">4PX BASE · REM UNITS</span></div>
+    <div class="space-list">
+      <div class="space-row"><span class="tok">--space-1</span><span class="bar" style="width:var(--space-1)"></span><span class="px">4px</span></div>
+      <div class="space-row"><span class="tok">--space-2</span><span class="bar" style="width:var(--space-2)"></span><span class="px">8px</span></div>
+      <div class="space-row"><span class="tok">--space-3</span><span class="bar" style="width:var(--space-3)"></span><span class="px">12px</span></div>
+      <div class="space-row"><span class="tok">--space-4</span><span class="bar" style="width:var(--space-4)"></span><span class="px">16px</span></div>
+      <div class="space-row"><span class="tok">--space-5</span><span class="bar" style="width:var(--space-5)"></span><span class="px">24px</span></div>
+      <div class="space-row"><span class="tok">--space-6</span><span class="bar" style="width:var(--space-6)"></span><span class="px">32px</span></div>
+      <div class="space-row"><span class="tok">--space-7</span><span class="bar" style="width:var(--space-7)"></span><span class="px">48px</span></div>
+      <div class="space-row"><span class="tok">--space-8</span><span class="bar" style="width:var(--space-8)"></span><span class="px">64px</span></div>
+      <div class="space-row"><span class="tok">--space-9</span><span class="bar" style="width:var(--space-9)"></span><span class="px">96px</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Surface-scoped architecture</h2><span class="tag">PATTERN SOURCE: AT&amp;T CSS (STRUCTURE ONLY)</span></div>
+    <div class="surface-demo">
+      <div class="surface"><h3>Paper surface</h3><p>Default. White background, charcoal text, silver border — the fallback surface.</p></div>
+      <div class="surface surface-charcoal"><h3>Charcoal surface</h3><p>Inverted. Same component markup, different surface class — nothing in the component itself changes.</p></div>
+      <div class="surface surface-blush"><h3>Blush surface</h3><p>Soft accent surface for callouts, using the brand tint rather than white or charcoal.</p></div>
+      <div class="surface surface-crimson"><h3>Crimson surface</h3><p>Large-text only per the AA flag above — this heading and body pair is fine at this size.</p></div>
+    </div>
+  </section>
+
+  <p class="footer-note">
+    Every component built on top of this file should read color through <code>var(--surface-fg, var(--charcoal))</code> style fallbacks — a value AND a fallback in every call — rather than reaching for <code>--charcoal</code> directly, so a component dropped onto an unexpected surface degrades to something readable instead of invisible. This mirrors the AT&amp;T CSS pattern extraction: theme-scoped surface classes, flat component-state namespaces, fonts decoupled from the color system. Structure only — no AT&amp;T copy lives in this file.<br>
+    Next: apply this to Buttons.
+  </p>
+
+</div>
+</body>
+</html>

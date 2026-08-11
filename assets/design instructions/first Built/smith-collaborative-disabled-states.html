@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Disabled states</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --field-border:#8C8983;
+
+    --disabled-bg:#F1EFEA;
+    --disabled-text:#A39D93;
+    --disabled-border:#C4C1BC;
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-h1: clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --leading-body-sm: 1.5;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+    --radius:6px;
+    --space-3:.75rem;
+    --space-4:1rem;
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:960px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:66ch;line-height:1.55;margin:0 0 40px;}
+
+  section{margin-bottom:52px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+
+  .row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;}
+  .cell{display:flex;flex-direction:column;gap:8px;}
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;max-width:170px;}
+
+  p.body-text{font-size:var(--font-body-sm,0.875rem);line-height:var(--leading-body-sm,1.5);color:#3A3835;max-width:70ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+
+  /* ---- buttons (disabled only, matching Buttons file exactly) ---- */
+  .btn{
+    font-family:var(--font-head);font-weight:700;font-size:14px;line-height:1;
+    border-radius:var(--radius);border:1.5px solid transparent;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:calc(var(--space-3) - 1.5px) calc(var(--space-4) - 1.5px);
+    color:var(--disabled-text);cursor:not-allowed;
+  }
+  .btn svg{width:15px;height:15px;flex-shrink:0;stroke:var(--disabled-text);}
+  .btn-primary, .btn-secondary, .btn-danger{background:var(--disabled-bg);border-color:var(--disabled-border);}
+  .btn-ghost{background:transparent;border-color:transparent;padding-left:.5rem;padding-right:.5rem;}
+
+  /* ---- form fields (disabled only) ---- */
+  input[type=text], textarea, select{
+    font-family:var(--font-body);font-size:14px;
+    background:var(--disabled-bg);border:1.5px solid var(--disabled-border);
+    border-radius:var(--radius);padding:10px 13px;color:var(--disabled-text);
+    cursor:not-allowed;width:100%;
+  }
+  input[type=text]{height:40px;}
+  textarea{min-height:60px;resize:none;}
+  select{appearance:none;-webkit-appearance:none;height:40px;}
+  label{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--charcoal);display:block;margin-bottom:6px;}
+  .field{display:flex;flex-direction:column;width:200px;}
+  .helper{font-size:12px;color:#5B5854;margin-top:6px;}
+
+  .checkbox, .radio{display:flex;align-items:center;gap:10px;cursor:not-allowed;}
+  .box{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--disabled-border);background:var(--disabled-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .box svg{width:12px;height:12px;stroke:var(--disabled-text);}
+  .circle{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--disabled-border);background:var(--disabled-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .circle::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--disabled-text);}
+  .label-text{font-size:14px;color:var(--disabled-text);}
+  .check-list{display:flex;flex-direction:column;gap:10px;}
+
+  /* ---- non-form "looks like a button" example, for the semantics section ---- */
+  .fake-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--font-head);font-weight:700;font-size:14px;
+    background:var(--disabled-bg);border:1.5px solid var(--disabled-border);color:var(--disabled-text);
+    border-radius:var(--radius);padding:calc(var(--space-3) - 1.5px) calc(var(--space-4) - 1.5px);
+    cursor:not-allowed;pointer-events:none;
+  }
+
+  .swatch-legend{display:flex;flex-direction:column;gap:10px;max-width:60ch;margin-bottom:8px;}
+  .legend-row{display:flex;align-items:center;gap:12px;font-size:13px;}
+  .legend-row .tok{font-family:monospace;font-size:12px;color:#5B5854;width:170px;flex-shrink:0;}
+  .legend-row .box-demo{width:60px;height:28px;border-radius:4px;flex-shrink:0;}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:76ch;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Disabled states</p>
+  <h1>Disabled states</h1>
+  <p class="sub">Consolidates the disabled treatment already live in Buttons and Form fields into one documented reference, rather than each component re-explaining it. Nothing here is a new visual language — it's confirmation that Buttons and Form fields now actually agree with each other.</p>
+
+  <section>
+    <div class="section-head"><h2>Tokens</h2><span class="tag">SHARED ACROSS EVERY COMPONENT</span></div>
+    <div class="swatch-legend">
+      <div class="legend-row"><span class="tok">--disabled-bg</span><span class="box-demo" style="background:var(--disabled-bg);border:1px solid var(--disabled-border);"></span><span>#F1EFEA</span></div>
+      <div class="legend-row"><span class="tok">--disabled-text</span><span class="box-demo" style="background:var(--disabled-text);"></span><span>#A39D93</span></div>
+      <div class="legend-row"><span class="tok">--disabled-border</span><span class="box-demo" style="background:var(--disabled-border);"></span><span>#C4C1BC — same value as --silver</span></div>
+    </div>
+    <p class="body-text">One rule, applied consistently rather than per-component: disabled removes color meaning entirely. A disabled Danger button doesn't hint red, a disabled Primary doesn't hint Deep-Red — every variant, every field type, resolves to the same flat gray trio. Color communicates state; no state, no color.</p>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Reference grid — buttons</h2><span class="tag">ALL FOUR VARIANTS, SAME TREATMENT</span></div>
+    <div class="row">
+      <div class="cell"><button class="btn btn-primary" disabled>Get started</button><span class="cap">primary — filled variants gray out</span></div>
+      <div class="cell"><button class="btn btn-secondary" disabled>See our companies</button><span class="cap">secondary</span></div>
+      <div class="cell"><button class="btn btn-ghost" disabled>Learn more</button><span class="cap">ghost — stays transparent, text only, never gains a fill it didn't have before</span></div>
+      <div class="cell">
+        <button class="btn btn-danger" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          Remove
+        </button>
+        <span class="cap">danger — icon grays too, no residual crimson/deep-red</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Reference grid — form fields</h2><span class="tag">DISABLED + FILLED, WHERE IT APPLIES</span></div>
+    <div class="row">
+      <div class="cell">
+        <div class="field"><label>Email</label><input type="text" value="jordan@thesmithcollab.com" disabled></div>
+        <span class="cap">text input — filled + disabled ("locked, system-set value")</span>
+      </div>
+      <div class="cell">
+        <div class="field"><label>Message</label><textarea disabled>Submitted — awaiting review.</textarea></div>
+        <span class="cap">textarea — filled + disabled</span>
+      </div>
+      <div class="cell">
+        <div class="field"><label>Company</label><select disabled><option selected>Joyce Realty</option></select></div>
+        <span class="cap">select — filled + disabled</span>
+      </div>
+      <div class="cell">
+        <div class="check-list">
+          <label class="checkbox"><input type="checkbox" checked disabled style="position:absolute;opacity:0;"><span class="box"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label-text">Auto-renew</span></label>
+          <label class="radio"><input type="radio" checked disabled style="position:absolute;opacity:0;"><span class="circle"></span><span class="label-text">Managed plan</span></label>
+        </div>
+        <span class="cap">checkbox + radio — checked + disabled, the "locked selection" case</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Cursor &amp; interaction</h2><span class="tag">not-allowed EVERYWHERE, pointer-events ONLY WHEN NEEDED</span></div>
+    <p class="body-text">Every example above already blocks interaction on its own — the native <code>disabled</code> attribute prevents clicks, focus, and form submission without any extra CSS. <code>cursor:not-allowed</code> is purely a visual cue layered on top.</p>
+    <p class="body-text"><code>pointer-events:none</code> only matters for things that <em>aren't</em> real form elements — a <code>&lt;div&gt;</code> or <code>&lt;a&gt;</code> styled to look like a button doesn't support the <code>disabled</code> attribute at all, so it needs <code>pointer-events:none</code> to actually stop clicks:</p>
+    <div class="row">
+      <div class="cell">
+        <span class="fake-btn" aria-disabled="true">Compare plans</span>
+        <span class="cap">a styled &lt;span&gt;, not a &lt;button&gt; — pointer-events:none is doing the blocking here, not an attribute</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Semantics</h2><span class="tag">disabled VS. aria-disabled</span></div>
+    <p class="body-text"><strong>Native <code>disabled</code></strong> (used everywhere above): removes the element from tab order automatically and most screen readers announce it as unavailable. This is the default choice for every real form control and button in this system.</p>
+    <p class="body-text"><strong><code>aria-disabled="true"</code></strong>: keeps the element focusable and in tab order, but tells assistive tech it's currently non-interactive. The element itself still has to block the action manually (JS check, or <code>pointer-events:none</code> as above) — <code>aria-disabled</code> alone doesn't prevent a click the way <code>disabled</code> does. Reach for this only when someone needs to <em>reach</em> the disabled control via keyboard to learn why it's disabled — e.g. a tooltip reading "Complete step 2 to unlock this" — since native <code>disabled</code> would hide it from keyboard users entirely.</p>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Contrast</h2><span class="tag">INTENTIONALLY NOT AA-CHECKED</span></div>
+    <p class="body-text">Every other state in this system so far has had a contrast ratio attached to it. This one doesn't, on purpose: WCAG explicitly exempts inactive/disabled UI components from its contrast minimums, since the whole point is signaling "not currently usable," not "read this normally." The bar here is legible-enough-to-recognize-what-it-is, not a passing ratio.</p>
+  </section>
+
+  <p class="footer-note">
+    Nothing in this file introduces a new color or mechanism — it's the reference page that confirms Buttons and Form fields, built in separate sessions, actually landed on the same system once the opacity-vs-flat-color split from earlier got resolved.<br>
+    Next up: tags, tabs, overlay/scrim.
+  </p>
+
+</div>
+</body>
+</html>

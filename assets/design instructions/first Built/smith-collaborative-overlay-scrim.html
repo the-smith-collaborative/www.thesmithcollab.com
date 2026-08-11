@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smith Collaborative — Overlay / Scrim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Elms+Sans:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#E4384B;
+    --deep-red:#B8232F;
+    --blush:#F6D9DC;
+    --silver:#C4C1BC;
+    --slate:#8C8983;
+    --charcoal:#1A1A1A;
+    --white:#FFFFFF;
+    --field-border:#8C8983;
+
+    --scrim:rgba(26,26,26,.55);
+    --focus-ring:rgba(184,35,47,.65);
+    --focus-ring-danger:rgba(228,56,75,.85);
+
+    --font-head:'Open Sans', sans-serif;
+    --font-body:'Elms Sans', sans-serif;
+
+    /* type tokens — from styles/tokens/typography.css */
+    --font-h1: clamp(2rem, 1.7321rem + 1.3393vw, 2.375rem);
+    --weight-h1: 700;
+    --leading-h1: 1.15;
+    --tracking-heading: -0.01em;
+    --font-eyebrow: 0.8125rem;
+    --weight-eyebrow: 700;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.08em;
+    --font-body-lg: 1.125rem;
+    --font-body-size: 1rem;
+    --font-body-sm: 0.875rem;
+    --font-caption: 0.75rem;
+    --leading-body-sm: 1.5;
+    --font-h6: 0.9375rem;
+    --weight-h6: 600;
+    --leading-h6: 1.35;
+    --radius:6px;
+    --space-3:.75rem;
+    --space-4:1rem;
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--white);color:var(--charcoal);font-family:var(--font-body);padding:56px 24px 96px;}
+  .wrap{max-width:960px;margin:0 auto;}
+
+  .eyebrow{font-family:var(--font-head);font-weight:var(--weight-eyebrow,700);font-size:var(--font-eyebrow,0.8125rem);line-height:var(--leading-eyebrow,1.2);letter-spacing:var(--tracking-eyebrow,0.08em);text-transform:uppercase;color:#5B5854;margin:0 0 10px;}
+  h1{font-family:var(--font-head);font-weight:var(--weight-h1,700);font-size:var(--font-h1,2.375rem);line-height:var(--leading-h1,1.15);margin:0 0 8px;letter-spacing:var(--tracking-heading,-0.01em);}
+  .sub{font-size:var(--font-body-lg,1.125rem);color:#5B5854;max-width:66ch;line-height:1.55;margin:0 0 40px;}
+
+  section{margin-bottom:52px;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--silver);padding-bottom:10px;margin-bottom:24px;
+  }
+  .section-head h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .section-head .tag{font-size:11px;color:#5B5854;letter-spacing:.04em;}
+
+  .cap{font-size:var(--font-caption,0.75rem);color:#5B5854;letter-spacing:.02em;margin-top:14px;max-width:66ch;}
+  p.body-text{font-size:var(--font-body-sm,0.875rem);line-height:var(--leading-body-sm,1.5);color:#3A3835;max-width:66ch;}
+  code{background:#F1EFEA;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+
+  /* ---- anatomy diagram (static, labeled — not the live modal) ---- */
+  .anatomy{border:1.5px dashed var(--silver);border-radius:var(--radius);padding:24px;max-width:420px;}
+  .anatomy .a-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--silver);margin-bottom:14px;}
+  .anatomy .a-label{font-family:monospace;font-size:10.5px;color:var(--deep-red);background:var(--blush);padding:2px 6px;border-radius:3px;}
+  .anatomy .a-body{font-size:12.5px;color:#5B5854;padding:14px 0;border-bottom:1px solid var(--silver);margin-bottom:14px;}
+  .anatomy .a-footer{display:flex;justify-content:flex-end;gap:8px;}
+
+  /* ---- buttons (reused as-is from Buttons file) ---- */
+  .btn{
+    font-family:var(--font-head);font-weight:700;font-size:14px;line-height:1;
+    border-radius:var(--radius);border:1.5px solid transparent;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:calc(var(--space-3) - 1.5px) calc(var(--space-4) - 1.5px);
+  }
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring);}
+  .btn-secondary{background:var(--white);border-color:var(--charcoal);color:var(--charcoal);}
+  .btn-secondary:hover{background:var(--blush);}
+  .btn-danger{background:var(--white);border-color:var(--crimson);color:var(--deep-red);}
+  .btn-danger svg{stroke:var(--crimson);width:15px;height:15px;flex-shrink:0;}
+  .btn-danger:hover{background:var(--blush);}
+  .btn-danger:focus-visible{box-shadow:0 0 0 3px var(--focus-ring-danger);}
+
+  /* ---- scrim + dialog ---- */
+  .scrim{
+    position:fixed;inset:0;background:var(--scrim);
+    display:none;align-items:center;justify-content:center;
+    padding:24px;z-index:100;
+  }
+  .scrim.open{display:flex;}
+
+  .dialog{
+    background:var(--white);border-radius:var(--radius);
+    box-shadow:0 20px 50px rgba(26,26,26,.25);
+    max-width:420px;width:100%;padding:24px;
+  }
+  .dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:10px;}
+  .dialog-header h2{font-family:var(--font-head);font-weight:var(--weight-h6,600);font-size:var(--font-h6,0.9375rem);line-height:var(--leading-h6,1.35);margin:0;}
+  .dialog-close{
+    background:transparent;border:none;color:var(--slate);cursor:pointer;
+    width:24px;height:24px;border-radius:4px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .dialog-close:hover{background:var(--blush);color:var(--deep-red);}
+  .dialog-close:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring);}
+  .dialog-close svg{width:16px;height:16px;}
+  .dialog-body{font-size:var(--font-body-sm,0.875rem);line-height:var(--leading-body-sm,1.5);color:#3A3835;margin-bottom:22px;}
+  .dialog-footer{display:flex;justify-content:flex-end;gap:10px;}
+
+  .footer-note{font-size:12px;color:#5B5854;border-top:1px solid var(--silver);padding-top:18px;line-height:1.7;max-width:76ch;}
+</style>
+</head>
+<body>
+<div class="wrap" id="page-wrap">
+
+  <p class="eyebrow">thesmithcollab.com — Overlay / Scrim</p>
+  <h1>Overlay / Scrim</h1>
+  <p class="sub">Last item in the queue. No native HTML element handles modal behavior, so this one needed real logic, not just visual states: focus trapped inside while open, Escape and scrim-click both close it, and focus returns to whatever opened it — a browser default (like closing a native <code>&lt;dialog&gt;</code>) that has to be rebuilt by hand here.</p>
+
+  <section>
+    <div class="section-head"><h2>Anatomy</h2><span class="tag">STATIC REFERENCE — NOT THE LIVE DIALOG</span></div>
+    <div class="anatomy">
+      <div class="a-header"><span class="a-label">header — title + close</span></div>
+      <div class="a-body">body — supporting copy, form fields, whatever the dialog needs</div>
+      <div class="a-footer"><span class="a-label">footer — actions, right-aligned</span></div>
+    </div>
+    <span class="cap">Dialog itself uses --radius (6px) like every other container — cards, fields, buttons — since it's a box holding content, not a standalone token like a tag.</span>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Applied — live, fully functional</h2><span class="tag">TAB TRAPS · ESC CLOSES · FOCUS RETURNS ON CLOSE</span></div>
+    <button class="btn btn-danger" id="open-trigger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+      Cancel engagement
+    </button>
+    <span class="cap">Open it, then try Tab / Shift+Tab — focus cycles only among the dialog's own controls, never back out to this page. Escape or clicking outside the dialog closes it and returns focus to this exact button.</span>
+  </section>
+
+  <p class="footer-note">
+    Background gets <code>inert</code> while the dialog is open, not just <code>aria-hidden</code> — inert also blocks pointer and keyboard interaction with anything behind the scrim, not only its visibility to assistive tech, and body scroll is locked for the same reason: nothing behind the overlay should be reachable while it's up. Scrim-click-to-close is enabled here because closing without confirming is the safe direction for a destructive dialog — the equivalent of "Keep engagement," never the equivalent of "Yes, cancel."<br>
+    Buttons inside reuse Danger and Secondary exactly as built in Buttons — outline-only, icon on the destructive one, no new button variant invented just for dialogs.<br>
+    This closes the original queue: spacing scale → buttons → focus outline → form fields → disabled states → tags → tabs → overlay/scrim.
+  </p>
+
+</div>
+
+<div class="scrim" id="scrim">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc" id="dialog">
+    <div class="dialog-header">
+      <h2 id="dialog-title">Cancel engagement?</h2>
+      <button class="dialog-close" id="dialog-close-btn" aria-label="Close dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="dialog-desc">
+      This ends the active engagement with Joyce Realty. Any in-progress deliverables will be paused, and Brooke's team will be notified. This can't be undone from here.
+    </div>
+    <div class="dialog-footer">
+      <button class="btn btn-secondary" id="dialog-keep">Keep engagement</button>
+      <button class="btn btn-danger" id="dialog-confirm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        Yes, cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var scrim = document.getElementById('scrim');
+  var dialog = document.getElementById('dialog');
+  var pageWrap = document.getElementById('page-wrap');
+  var openTrigger = document.getElementById('open-trigger');
+  var closeBtn = document.getElementById('dialog-close-btn');
+  var keepBtn = document.getElementById('dialog-keep');
+  var confirmBtn = document.getElementById('dialog-confirm');
+  var lastFocused = null;
+
+  function open(){
+    lastFocused = document.activeElement;
+    scrim.classList.add('open');
+    pageWrap.setAttribute('inert', '');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+    document.addEventListener('keydown', onKeydown);
+  }
+
+  function close(){
+    scrim.classList.remove('open');
+    pageWrap.removeAttribute('inert');
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', onKeydown);
+    if (lastFocused) lastFocused.focus();
+  }
+
+  function getFocusable(){
+    var els = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    return Array.prototype.filter.call(els, function(el){ return !el.disabled && el.offsetParent !== null; });
+  }
+
+  function onKeydown(e){
+    if (e.key === 'Escape'){ close(); return; }
+    if (e.key !== 'Tab') return;
+    var focusables = getFocusable();
+    var first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+
+  openTrigger.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  keepBtn.addEventListener('click', close);
+  confirmBtn.addEventListener('click', close);
+  scrim.addEventListener('click', function(e){ if (e.target === scrim) close(); });
+})();
+</script>
+</body>
+</html>
