@@ -33,7 +33,7 @@
 }
 .site-footer .staff-crab:hover,
 .site-footer .staff-crab:focus-visible { opacity: 1; transform: rotate(-8deg); }
-.site-footer .staff-crab img { display: block; width: 24px; height: 24px; }
+.site-footer .staff-crab img { display: block; width: 16px; height: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .site-footer .staff-crab:hover, .site-footer .staff-crab:focus-visible { transform: none; }
 }
