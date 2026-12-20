@@ -50,6 +50,17 @@ class Graph
         return ['id' => $draft['id'] ?? null, 'conversationId' => $draft['conversationId'] ?? null];
     }
 
+    /** Send a complete Laravel mailable, preserving its subject, HTML and Reply-To headers. */
+    public function sendMime(string $mime): void
+    {
+        if (! $this->isConfigured()) {
+            throw new \RuntimeException('Microsoft Graph mail is not configured.');
+        }
+
+        $this->client()->withBody(base64_encode($mime), 'text/plain')
+            ->post(self::BASE.'/users/'.rawurlencode($this->mailbox()).'/sendMail')->throw();
+    }
+
     /**
      * Emails that arrived in hello@'s inbox since a point in time, oldest first.
      *

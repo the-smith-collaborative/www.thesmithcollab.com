@@ -58,36 +58,37 @@ Each page view sets its body class with `@section('body_class', 'page-about')`. 
 - Rate limiting: 5 submissions per minute per visitor on each form.
 - Laravel's CSRF protection on every form.
 
-## Deploy to Bluehost
+## Deploy to Hostinger
 
 Before the first deploy:
 
-- **PHP version:** in cPanel, set the site's PHP version to **8.4 or newer**. The locked packages (Symfony 8, which Laravel 13 uses) need PHP 8.4.1 or later, so 8.3 won't work.
-- **Database:** create a MySQL database and user in cPanel.
-- **Mailboxes:** create `hello@`, `privacy@` and `accessibility@thesmithcollab.com` (aliases to one inbox are fine). Note the SMTP settings for `hello@`.
-- **Document root:** Laravel serves from `public/`. Point the domain's document root at this app's `public` folder, so the rest of the app stays outside the web root.
+- Use a web hosting plan with SSH, PHP **8.4.1 or newer** and MySQL. PHP 8.5 is tested in CI. Set the site's PHP version in Hostinger; use the matching PHP binary for Composer and Artisan over SSH.
+- Create a dedicated empty MySQL database and user. Keep remote database access disabled.
+- Use the Microsoft 365 shared mailbox `hello@thesmithcollab.com` (with `privacy@` and `accessibility@` aliases). Do not create duplicate Hostinger mailboxes or alter the Microsoft 365 DNS records.
+- Keep the Laravel application, `.env`, `vendor/`, `storage/` and source outside Hostinger's `public_html` document root. Serve only the contents of Laravel's `public/` folder. On shared hosting with a fixed document root, use an `index.php` entry point in `public_html` that resolves the sibling private Laravel directory and sets the application's public path to `public_html`. Preserve Laravel's public `.htaccess` and back up the previous website outside the web root before cutover.
 
 Each deploy:
 
-1. On your Mac, build the CSS and JS: `npm run build` (creates `public/build/`).
-2. Upload the app to the server, for example with `rsync` over SSH, leaving out `node_modules`, `.env` and `storage/logs`.
-3. On the server, over SSH:
+1. Build frontend assets locally: `npm ci --ignore-scripts && npm run build`.
+2. Transfer tracked app files and `public/build/` to the private application directory over SSH or SFTP. Never include the local `.env`, database, logs, `node_modules` or development `vendor/`.
+3. In the private application directory on Hostinger, using the appropriate CLI PHP version:
 
    ```bash
-   composer install --no-dev --optimize-autoloader
+   export PATH=/opt/alt/php85/usr/bin:$PATH
+   php /usr/local/bin/composer2 install --no-dev --optimize-autoloader
    php artisan migrate --force
    php artisan config:cache
    php artisan route:cache
    php artisan view:cache
    ```
 
-The server's `.env` (create it once, never commit it) needs at least:
+Create the server's `.env` once, generate a new `APP_KEY` with `php artisan key:generate --force`, and restrict access to the file. Never commit credentials. The production settings include:
 
 ```dotenv
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://www.thesmithcollab.com
-APP_KEY=            # php artisan key:generate --show
+APP_KEY=
 
 DB_CONNECTION=mysql
 DB_HOST=localhost
@@ -95,18 +96,15 @@ DB_DATABASE=...
 DB_USERNAME=...
 DB_PASSWORD=...
 
-MAIL_MAILER=smtp
-MAIL_HOST=...       # from the Bluehost email settings for hello@
-MAIL_PORT=465
-MAIL_SCHEME=smtps
-MAIL_USERNAME=hello@thesmithcollab.com
-MAIL_PASSWORD=...
+SESSION_SECURE_COOKIE=true
+MAIL_MAILER=graph
 MAIL_FROM_ADDRESS=hello@thesmithcollab.com
-
 SITE_INBOX=hello@thesmithcollab.com
+MICROSOFT_MAILBOX=hello@thesmithcollab.com
+ADMIN_DEV_LOGIN=false
 ```
 
-`storage/` and `bootstrap/cache/` must be writable by the web server.
+Fill in the Microsoft tenant, application and client secret settings described below. The `graph` mailer sends the contact and internship Mailables using Microsoft Graph with the submitter's Reply-To; staff replies already use Graph directly. `storage/` and `bootstrap/cache/` must be writable by the web server. Test both public forms, sign-in and outbound/inbound mail before marking the release ready.
 
 ## Staff backend
 
@@ -131,25 +129,25 @@ In the Microsoft Entra admin center for thesmithcollab.com:
 1. **App registrations → New registration.** Name it "SC Admin". Choose "Accounts in this organizational directory only". Add redirect URIs (Web) `https://www.thesmithcollab.com/admin/auth/callback` and `http://localhost:8000/admin/auth/callback`.
 2. Copy the **Directory (tenant) ID** and **Application (client) ID** into `MICROSOFT_TENANT_ID` and `MICROSOFT_CLIENT_ID`.
 3. **Certificates & secrets → New client secret.** Put the value in `MICROSOFT_CLIENT_SECRET`, in `.env` only. Note when it expires.
-4. **API permissions.** Add Microsoft Graph *delegated* `User.Read`, and *application* `Mail.Send` and `Mail.ReadWrite`. Then **Grant admin consent**.
-5. **Limit mail access to hello@.** Application mail permissions reach every mailbox until you limit them. In Exchange Online PowerShell, put hello@ in a mail-enabled security group (for example `sc-admin-mailbox@thesmithcollab.com`), then run:
-   `New-ApplicationAccessPolicy -AppId <client id> -PolicyScopeGroupId sc-admin-mailbox@thesmithcollab.com -AccessRight RestrictAccess -Description "SC Admin: hello@ only"`
+4. **API permissions.** Add Microsoft Graph *delegated* `User.Read` and grant admin consent. Do not grant unscoped Entra application permissions for mail.
+5. **Limit app mail access to hello@ using Exchange application RBAC.** In Exchange Online PowerShell, register the enterprise application's service principal (the enterprise app Object ID, not the app registration Object ID). Create a recipient scope matching the shared mailbox's `ExternalDirectoryObjectId`; assign `Application Mail.ReadWrite` and `Application Mail.Send` to that service principal in that custom resource scope only. Use `Test-ServicePrincipalAuthorization` to confirm both roles are in scope for hello@ and out of scope for a personal mailbox. Entra mail application grants would be additive, so leave them absent. Enable organization customization once if Exchange requires it. See [Exchange application RBAC](https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac).
 6. **Enterprise applications → SC Admin → Properties.** Set "Assignment required" to Yes. Under **Users and groups**, assign Ralston and Brooke.
 7. hello@ works best as a **shared mailbox**, so both of you can also see it in Outlook.
 
-### On Bluehost
+### On Hostinger
 
-Run `php artisan migrate --force` after deploying. Add one cron job in cPanel, every minute:
+Run `php artisan migrate --force` after deploying. Add a custom cron job in Hostinger for every minute using the actual private app path and PHP version:
 
 ```
-cd /home/USERNAME/thesmithcollab && php artisan schedule:run >> /dev/null 2>&1
+/opt/alt/php85/usr/bin/php /home/USERNAME/domains/thesmithcollab.com/laravel/artisan schedule:run
 ```
+
+The mail synchronization task runs every five minutes. Before the first production sync, initialize the sync cursor to the launch time so old local test messages are not imported into the fresh production database, then stop local scheduled sync when using the shared production mailbox.
 
 ## Still to do
 
-- Leadership headshots (the pages use initials for now).
 - Attorney review of the privacy, terms and accessibility pages.
-- Register the Microsoft Entra app for the staff backend (steps above).
+- Complete production acceptance tests and configure enterprise app staff assignments.
 
 ## Archive
 
