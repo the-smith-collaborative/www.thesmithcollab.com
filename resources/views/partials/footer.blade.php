@@ -54,7 +54,7 @@
             </nav>
             <div class="footer-end">
                 <p class="locale">English (United States)</p>
-                <a class="staff-crab" href="{{ route('admin.login') }}" aria-label="Staff sign-in" rel="nofollow"><img src="{{ asset('img/crab.webp') }}" alt="" width="24" height="24" loading="lazy"></a>
+                <a class="staff-crab" href="{{ route('admin.login') }}" aria-label="Staff sign-in" rel="nofollow"><img src="{{ asset('img/crab.webp') }}" alt="" width="16" height="16" loading="lazy"></a>
             </div>
         </div>
     </div>
