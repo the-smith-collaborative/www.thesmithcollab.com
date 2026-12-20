@@ -64,7 +64,10 @@
             </div>
             </div>
 
-            <form class="contact-form raised-card" id="contact-form" method="POST" action="{{ route('contact.store') }}" aria-label="Contact form">
+            @isset($program)
+                <p><strong>Program / project:</strong> {{ $program->name }}</p>
+            @endisset
+            <form class="contact-form raised-card" id="contact-form" method="POST" action="{{ isset($program) ? route('program.contact.store', ['program' => $program->slug]) : route('contact.store') }}" aria-label="Contact form">
                 @if (session('status'))
                     <p class="form-success" role="status">{{ session('status') }}</p>
                 @endif

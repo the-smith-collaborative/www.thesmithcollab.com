@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class ContactSubmission extends Model
 {
-    protected $fillable = ['name', 'email', 'organization', 'stage', 'budget', 'message'];
+    protected $fillable = ['program_id', 'name', 'email', 'organization', 'stage', 'budget', 'message'];
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
+    }
 
     public function conversation(): MorphOne
     {

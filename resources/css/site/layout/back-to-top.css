@@ -5,3 +5,31 @@
 .back-to-top { transition: bottom var(--duration-base, .25s) ease; }
 .back-to-top.is-lifted { bottom: calc(var(--space-5) + 64px); }
 @media (prefers-reduced-motion: reduce) { .back-to-top { transition: none; } }
+
+/* Visible only to approved, signed-in staff while viewing the public site. */
+.staff-return {
+    position: fixed;
+    left: var(--space-5);
+    bottom: var(--space-5);
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius, 6px);
+    background: var(--color-charcoal, #1A1A1A);
+    color: var(--color-white, #fff);
+    font-weight: 700;
+    font-size: .875rem;
+    text-decoration: none;
+    box-shadow: 0 8px 18px rgba(26, 26, 26, .25);
+    transition: bottom var(--duration-base, .25s) ease;
+}
+.staff-return:hover { background: #343434; }
+.staff-return:focus-visible { outline: 3px solid var(--color-deep-red, #B8232F); outline-offset: 3px; }
+.staff-return.is-lifted { bottom: calc(var(--space-5) + 64px); }
+@media (max-width: 380px) {
+    .staff-return-prefix { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .staff-return { transition: none; } }

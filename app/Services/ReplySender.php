@@ -15,12 +15,14 @@ use Illuminate\Support\Facades\Mail;
  */
 class ReplySender
 {
-    public function __construct(private Graph $graph)
-    {
-    }
+    public function __construct(private Graph $graph) {}
 
     public function send(Conversation $conversation, string $body, User $user, bool $initial = false): Message
     {
+        if (! $conversation->fresh()->isActive()) {
+            throw new \RuntimeException('Restore the conversation before sending a reply.');
+        }
+
         $person = $conversation->person;
         $subject = $initial ? $conversation->initialSubject() : $conversation->replySubject();
         $graphId = null;
@@ -32,6 +34,9 @@ class ReplySender
                 $conversation->graph_conversation_id = $result['conversationId'];
             }
         } else {
+            if (app()->environment('production')) {
+                throw new \RuntimeException('Microsoft mail is not configured for production.');
+            }
             Mail::raw($body, function (MailMessage $mail) use ($person, $subject) {
                 $mail->from(config('services.microsoft.mailbox'), config('site.name'))
                     ->to($person->email, $person->name)

@@ -102,6 +102,7 @@ MAIL_FROM_ADDRESS=hello@thesmithcollab.com
 SITE_INBOX=hello@thesmithcollab.com
 MICROSOFT_MAILBOX=hello@thesmithcollab.com
 ADMIN_DEV_LOGIN=false
+ADMIN_ADMIN_EMAILS=r.smith@thesmithcollab.com,brooke.ford@thesmithcollab.com
 ```
 
 Fill in the Microsoft tenant, application and client secret settings described below. The `graph` mailer sends the contact and internship Mailables using Microsoft Graph with the submitter's Reply-To; staff replies already use Graph directly. `storage/` and `bootstrap/cache/` must be writable by the web server. Test both public forms, sign-in and outbound/inbound mail before marking the release ready.
@@ -112,11 +113,19 @@ The little crab at the bottom right of every page opens the staff sign-in at `/a
 
 What it does:
 
-- **Inbox.** Every contact message and internship application becomes a conversation. Filter by type or "Needs a reply", or search.
-- **Replies.** Answers go out from hello@thesmithcollab.com through Microsoft Graph, and they thread in the person's email. When the person writes back, `php artisan admin:sync-mail` brings the reply into the conversation and marks it "Waiting on us". The scheduler runs that every five minutes. Replies are matched by their Outlook thread, or by the `[SC-123]` tag in the subject. Other mail to hello@ is left alone in Outlook.
-- **Internal notes, status and internship stages.** Moving an applicant to Hired saves them in People as a current intern.
-- **People.** Customers and interns the team saves, with their status. Export to CSV, or choose Email next to anyone to compose a new message from hello@. New emails have their own inbox thread and replies sync back into it.
+- **Public website preview.** Approved signed-in staff can use View the website from the dashboard, then return to the staff inbox with a persistent shortcut on public pages. Ordinary visitors never see the shortcut.
+
+- **Inbox.** Every contact message and internship application becomes a conversation. Filter by type, program/project, status or disposition, or search. Mark unwanted conversations Spam or Trash and restore them when needed. Quarantined conversations are hidden from the active inbox; Outlook stays unchanged.
+- **Replies.** Answers go out from hello@thesmithcollab.com through Microsoft Graph, and thread in the person's email. When the person writes back, `php artisan admin:sync-mail` brings the reply into the conversation and marks it "Waiting on us". The scheduler runs every five minutes. Replies are matched by the Outlook thread and sender, or by a unique subject reference (legacy numeric references remain supported). Unmatched mail stays in Outlook. An incoming reply does not restore a quarantined conversation.
+- **Internal notes, status and internship stages.** Moving an applicant to Hired saves them in People as a current intern. Conversation history records changes.
+- **People.** A person may be both a customer and an intern, with independent statuses. Email next to a person opens a new thread in their program/project. Administrators can export scoped CSVs.
+- **Programs and projects.** General is always available and contains all existing records and the two default public forms. Administrators create programs/projects and manage their approved staff and public form availability. Program-specific form links are `/programs/{slug}/contact` and `/programs/{slug}/internship`. Regular staff only see assigned scopes. An archived program retains its records but no longer accepts public submissions. This is one organization's dashboard and shared mailbox, not a multi-tenant platform.
+- **Administrator permissions.** `ADMIN_ADMIN_EMAILS` is separate from the sign-in allowlist. Both Ralston and Brooke are administrators by default; every administrator must also be an approved staff member. Changes to permissions, exports and permanent deletion are recorded in the administrator audit log.
+- **Permanent deletion.** Administrators first move a conversation to Trash, then explicitly type DELETE to confirm. This removes the conversation, its messages, notes, history, and linked original form (unless shared by another conversation). The person record and minimal administrator audit event remain. Outlook messages and backup copies are not deleted. This is not a comprehensive privacy-erasure or retention system.
+- **Notifications.** Public submissions and notification records are saved together. The scheduler attempts pending intake emails each minute and administrators can review delivery uncertainty rather than blindly resending. A successful mail submission means Microsoft accepted the message; it is not a delivery receipt.
 - **Reply templates** live in `config/admin.php`.
+
+Microsoft sign-in validates the signed ID token against the tenant's signing keys, issuer, audience, nonce and expiry; it also checks the tenant and Graph profile before approving the account. Keep the existing Entra application, client secret and mailbox scope; no additional permissions are required.
 
 ### Testing it on your Mac before Microsoft is set up
 
@@ -142,7 +151,11 @@ Run `php artisan migrate --force` after deploying. Add a custom cron job in Host
 /opt/alt/php85/usr/bin/php /home/USERNAME/domains/thesmithcollab.com/laravel/artisan schedule:run
 ```
 
-The mail synchronization task runs every five minutes. Before the first production sync, initialize the sync cursor to the launch time so old local test messages are not imported into the fresh production database, then stop local scheduled sync when using the shared production mailbox.
+The mail synchronization task runs every five minutes and intake notifications run every minute. Before the first production sync, initialize the sync cursor to launch time so old local test messages are not imported; the upgraded database-backed cursor inherits the previous cache cursor. Stop local scheduled sync when using the shared production mailbox.
+
+### Updating an existing production installation
+
+Back up the private application files and MySQL database outside the web root before updating. Enter maintenance mode, install the locked Composer dependencies, run `php artisan migrate --force`, rebuild or upload the matching Vite assets (including the manifest in the private Laravel public folder and public web root), refresh caches, and return the site to service. Do not regenerate APP_KEY, replace .env, or overwrite the Hostinger public index shim. Preserve the existing mail sync cursor. Confirm the new migrations ran, real Entra sign-in works, existing records are present in General, both forms and replies work, the cron runs, and test spam/trash/restore and deletion on disposable test records only. If an upgrade fails, stop before opening the site; preserve the backup and inspect the failing migration. Do not blindly roll back MySQL DDL or restore a database after new user activity.
 
 ## Still to do
 
