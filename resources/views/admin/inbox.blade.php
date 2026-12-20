@@ -6,7 +6,7 @@
     <div class="ad-head">
         <div>
             <h1>Inbox</h1>
-            <p>Contact messages and internship applications from the website. Replies go out from {{ config('services.microsoft.mailbox') }}.</p>
+            <p>Contact messages, internship applications and staff emails. Messages go out from {{ config('services.microsoft.mailbox') }}.</p>
         </div>
         <form method="GET" action="{{ route('admin.inbox') }}" role="search">
             <input type="hidden" name="filter" value="{{ $filter }}">
@@ -26,18 +26,18 @@
     </div>
 
     <nav class="ad-tabs" aria-label="Filter the inbox">
-        @foreach (['all' => 'All', 'needs-reply' => 'Needs a reply', 'contact' => 'Contact', 'internship' => 'Internship'] as $key => $label)
+        @foreach (['all' => 'All', 'needs-reply' => 'Needs a reply', 'contact' => 'Contact', 'internship' => 'Internship', 'email' => 'Email'] as $key => $label)
             <a class="ad-tab" href="{{ route('admin.inbox', array_filter(['filter' => $key === 'all' ? null : $key, 'q' => $search ?: null])) }}" @if ($filter === $key) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
     </nav>
 
     <div class="ad-table-wrap">
         @if ($conversations->isEmpty())
-            <p class="ad-empty">{{ $search !== '' ? 'Nothing matches that search.' : 'No messages here yet. New ones from the website will show up here.' }}</p>
+            <p class="ad-empty">{{ $search !== '' ? 'Nothing matches that search.' : 'No messages here yet. Website submissions and staff emails will show up here.' }}</p>
         @else
             <table class="ad-table">
                 <thead>
-                    <tr><th scope="col">From</th><th scope="col">Type</th><th scope="col">Message</th><th scope="col">Status</th><th scope="col">Last activity</th></tr>
+                    <tr><th scope="col">Person</th><th scope="col">Type</th><th scope="col">Message</th><th scope="col">Status</th><th scope="col">Last activity</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($conversations as $c)
@@ -47,8 +47,10 @@
                                 <a class="name" href="{{ route('admin.conversations.show', $c) }}">{{ $c->person->name }}</a>
                                 <div class="sub">{{ $c->person->organization ?: $c->person->email }}</div>
                             </td>
-                            <td><span class="pill pill-type-{{ $c->type }}">{{ $c->isInternship() ? 'Internship' : 'Contact' }}</span></td>
-                            <td class="sub" style="max-width:380px">{{ \Illuminate\Support\Str::limit($first?->body, 110) }}</td>
+                            <td><span class="pill pill-type-{{ $c->type }}">{{ $c->type === 'email' ? 'Email' : ($c->isInternship() ? 'Internship' : 'Contact') }}</span></td>
+                            <td class="sub" style="max-width:380px">
+                                @if ($c->type === 'email') <strong>{{ $c->subject }}</strong><br> @endif
+                                {{ \Illuminate\Support\Str::limit($first?->body, 110) }}</td>
                             <td>
                                 <span class="pill pill-{{ $c->status }}">{{ $c->statusLabel() }}</span>
                                 @if ($c->isInternship() && $c->stage)

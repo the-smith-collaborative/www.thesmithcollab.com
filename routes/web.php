@@ -50,6 +50,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/conversations/{conversation}/save-person', [Admin\ConversationController::class, 'savePerson'])->name('conversations.save-person');
         Route::get('/people', [Admin\PeopleController::class, 'index'])->name('people');
         Route::get('/people/export', [Admin\PeopleController::class, 'export'])->name('people.export');
+        Route::get('/people/{person}/email', [Admin\PeopleController::class, 'compose'])->name('people.compose');
+        Route::post('/people/{person}/email', [Admin\PeopleController::class, 'sendEmail'])->name('people.send-email');
         Route::patch('/people/{person}', [Admin\PeopleController::class, 'update'])->name('people.update');
         Route::view('/templates', 'admin.templates')->name('templates');
     });

@@ -69,6 +69,11 @@ class Conversation extends Model
         return "[SC-{$this->id}]";
     }
 
+    public function initialSubject(): string
+    {
+        return str_contains($this->subject, $this->tag()) ? $this->subject : "{$this->subject} {$this->tag()}";
+    }
+
     public function replySubject(): string
     {
         $subject = str_starts_with($this->subject, 'Re: ') ? $this->subject : "Re: {$this->subject}";

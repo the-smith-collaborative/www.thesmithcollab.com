@@ -19,14 +19,14 @@ class ReplySender
     {
     }
 
-    public function send(Conversation $conversation, string $body, User $user): Message
+    public function send(Conversation $conversation, string $body, User $user, bool $initial = false): Message
     {
         $person = $conversation->person;
-        $subject = $conversation->replySubject();
+        $subject = $initial ? $conversation->initialSubject() : $conversation->replySubject();
         $graphId = null;
 
         if ($this->graph->isConfigured()) {
-            $result = $this->graph->send($person->email, $person->name, $subject, $body, $conversation->latestInboundEmail()?->graph_message_id);
+            $result = $this->graph->send($person->email, $person->name, $subject, $body, $initial ? null : $conversation->latestInboundEmail()?->graph_message_id);
             $graphId = $result['id'];
             if ($result['conversationId'] && ! $conversation->graph_conversation_id) {
                 $conversation->graph_conversation_id = $result['conversationId'];

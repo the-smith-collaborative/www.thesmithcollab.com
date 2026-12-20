@@ -117,7 +117,7 @@ What it does:
 - **Inbox.** Every contact message and internship application becomes a conversation. Filter by type or "Needs a reply", or search.
 - **Replies.** Answers go out from hello@thesmithcollab.com through Microsoft Graph, and they thread in the person's email. When the person writes back, `php artisan admin:sync-mail` brings the reply into the conversation and marks it "Waiting on us". The scheduler runs that every five minutes. Replies are matched by their Outlook thread, or by the `[SC-123]` tag in the subject. Other mail to hello@ is left alone in Outlook.
 - **Internal notes, status and internship stages.** Moving an applicant to Hired saves them in People as a current intern.
-- **People.** Customers and interns the team saves, with their status. Export to CSV.
+- **People.** Customers and interns the team saves, with their status. Export to CSV, or choose Email next to anyone to compose a new message from hello@. New emails have their own inbox thread and replies sync back into it.
 - **Reply templates** live in `config/admin.php`.
 
 ### Testing it on your Mac before Microsoft is set up

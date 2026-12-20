@@ -177,6 +177,91 @@ class AdminTest extends TestCase
         $this->actingAs($user)->get(route('admin.people.export'))->assertOk()->assertDownload();
     }
 
+    public function test_staff_can_compose_a_new_email_from_people(): void
+    {
+        config(['services.microsoft.tenant_id' => 't', 'services.microsoft.client_id' => 'c', 'services.microsoft.client_secret' => 's']);
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => 'app']),
+            'graph.microsoft.com/v1.0/users/*/messages' => Http::response(['id' => 'draft-new', 'conversationId' => 'thread-new'], 201),
+            'graph.microsoft.com/v1.0/users/*/messages/*/send' => Http::response(null, 202),
+        ]);
+        $original = $this->contactConversation();
+        $person = $original->person;
+        $person->saveAs('customer');
+        $user = $this->staff();
+
+        $this->actingAs($user)->get(route('admin.people'))
+            ->assertOk()->assertSee(route('admin.people.compose', $person))->assertSee('Email Jordan Ellis');
+
+        $this->get(route('admin.people.compose', $person))
+            ->assertOk()->assertSee('New email')->assertSee('jordan@example.com')->assertSee('hello@thesmithcollab.com');
+
+        $response = $this->post(route('admin.people.send-email', $person), [
+            'subject' => 'Project kickoff', 'body' => 'Are you available next week?',
+            'email' => 'not-the-recipient@example.com',
+        ]);
+        $conversation = $person->conversations()->where('type', 'email')->sole();
+        $response->assertRedirect(route('admin.conversations.show', $conversation))->assertSessionHas('status');
+
+        $this->assertSame('Project kickoff', $conversation->subject);
+        $this->assertSame('replied', $conversation->status);
+        $this->assertSame('thread-new', $conversation->graph_conversation_id);
+        $this->assertSame($user->id, $conversation->assigned_to);
+        $this->assertSame('new', $original->refresh()->status);
+
+        $this->assertDatabaseHas('messages', [
+            'conversation_id' => $conversation->id, 'direction' => 'out',
+            'body' => 'Are you available next week?', 'from_email' => 'hello@thesmithcollab.com',
+        ]);
+        Http::assertSent(fn ($request) => ($request['subject'] ?? null) === 'Project kickoff [SC-'.$conversation->id.']'
+            && ($request['toRecipients'][0]['emailAddress']['address'] ?? null) === $person->email
+            && str_contains($request->url(), '/users/hello%40thesmithcollab.com/messages'));
+
+        $this->get(route('admin.conversations.show', $conversation))->assertOk()
+            ->assertSee('Project kickoff')->assertSee('Are you available next week?');
+        $this->get(route('admin.inbox', ['filter' => 'email', 'q' => 'Project kickoff']))
+            ->assertOk()->assertSee('Project kickoff');
+    }
+
+    public function test_people_email_requires_staff_saved_person_and_valid_message(): void
+    {
+        Mail::fake();
+        $person = $this->contactConversation()->person;
+        $this->get(route('admin.people.compose', $person))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.people.send-email', $person), ['subject' => 'Hello', 'body' => 'Hello'])
+            ->assertRedirect(route('admin.login'));
+
+        $this->actingAs($this->staff())->get(route('admin.people.compose', $person))->assertNotFound();
+        $this->post(route('admin.people.send-email', $person), ['subject' => 'Hello', 'body' => 'Hello'])->assertNotFound();
+
+        $person->saveAs('customer');
+        $this->from(route('admin.people.compose', $person))->post(route('admin.people.send-email', $person), [
+            'subject' => '', 'body' => '',
+        ])->assertSessionHasErrors(['subject', 'body']);
+        $this->post(route('admin.people.send-email', $person), [
+            'subject' => "Hello\r\nBcc: somebody@example.com", 'body' => 'Hello',
+        ])->assertSessionHasErrors('subject');
+        $this->assertDatabaseCount('conversations', 1);
+    }
+
+    public function test_a_failed_new_email_does_not_leave_an_empty_conversation(): void
+    {
+        config(['services.microsoft.tenant_id' => 't', 'services.microsoft.client_id' => 'c', 'services.microsoft.client_secret' => 's']);
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => 'app']),
+            'graph.microsoft.com/*' => Http::response([], 503),
+        ]);
+        $person = $this->contactConversation()->person;
+        $person->saveAs('customer');
+
+        $this->actingAs($this->staff())->post(route('admin.people.send-email', $person), [
+            'subject' => 'Follow-up', 'body' => 'Hello',
+        ])->assertRedirect(route('admin.people.compose', $person))->assertSessionHas('error');
+
+        $this->assertDatabaseCount('conversations', 1);
+        $this->assertDatabaseCount('messages', 1);
+    }
+
     public function test_hiring_an_applicant_saves_them_as_a_current_intern(): void
     {
         $conversation = $this->internshipConversation();

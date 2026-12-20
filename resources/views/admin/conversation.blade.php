@@ -16,7 +16,7 @@
         <div>
             <h1>{{ $person->name }}</h1>
             <p>
-                {{ $conversation->isInternship() ? 'Internship application' : 'Contact message' }}
+                {{ $conversation->type === 'email' ? 'Email conversation' : ($conversation->isInternship() ? 'Internship application' : 'Contact message') }}
                 &middot; {{ $person->email }}
                 @if ($person->organization) &middot; {{ $person->organization }} @endif
             </p>
@@ -56,6 +56,9 @@
 
     <div class="ad-cols">
         <section class="ad-thread" aria-label="Conversation">
+            @if ($conversation->type === 'email')
+                <h2 style="margin:0;font-size:18px">{{ $conversation->subject }}</h2>
+            @endif
             @foreach ($conversation->messages as $message)
                 <article class="ad-msg {{ $message->isOutbound() ? 'out' : '' }}">
                     <div class="ad-msg-meta">
@@ -131,7 +134,7 @@
                     @if ($person->organization)
                         <dt>{{ $conversation->isInternship() ? 'School' : 'Organization' }}</dt><dd>{{ $person->organization }}</dd>
                     @endif
-                    <dt>First wrote</dt><dd>{{ $conversation->created_at->timezone('America/New_York')->format('M j, Y') }}</dd>
+                    <dt>{{ $conversation->type === 'email' ? 'Started' : 'First wrote' }}</dt><dd>{{ $conversation->created_at->timezone('America/New_York')->format('M j, Y') }}</dd>
                     <dt>Handled by</dt><dd>{{ $conversation->assignee?->name ?? 'No one yet' }}</dd>
                     @if ($person->kind)
                         <dt>In People</dt><dd><span class="pill pill-{{ $person->status }}">{{ ucfirst($person->kind) }} &middot; {{ $person->statusLabel() }}</span></dd>

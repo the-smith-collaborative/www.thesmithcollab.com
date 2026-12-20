@@ -33,7 +33,7 @@
         @else
             <table class="ad-table">
                 <thead>
-                    <tr><th scope="col">Name</th><th scope="col">Organization or school</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Came from</th><th scope="col">Saved</th></tr>
+                    <tr><th scope="col">Name</th><th scope="col">Organization or school</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Came from</th><th scope="col">Saved</th><th scope="col">Actions</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($people as $p)
@@ -63,6 +63,7 @@
                             </td>
                             <td class="sub">{{ $p->source === 'internship_form' ? 'Internship form' : ($p->source === 'contact_form' ? 'Contact form' : '—') }}</td>
                             <td class="sub">{{ $p->saved_at?->format('M j, Y') }}</td>
+                            <td><a class="ad-btn quiet" href="{{ route('admin.people.compose', $p) }}" aria-label="Email {{ $p->name }}">Email</a></td>
                         </tr>
                     @endforeach
                 </tbody>

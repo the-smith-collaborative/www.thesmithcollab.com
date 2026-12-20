@@ -18,10 +18,12 @@ class InboxController extends Controller
             ->with(['person', 'submission'])
             ->when($filter === 'contact', fn ($q) => $q->where('type', 'contact'))
             ->when($filter === 'internship', fn ($q) => $q->where('type', 'internship'))
+            ->when($filter === 'email', fn ($q) => $q->where('type', 'email'))
             ->when($filter === 'needs-reply', fn ($q) => $q->needsReply())
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($q) use ($search) {
                     $q->whereHas('person', fn ($p) => $p->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")->orWhere('organization', 'like', "%{$search}%"))
+                        ->orWhere('subject', 'like', "%{$search}%")
                         ->orWhereHas('messages', fn ($m) => $m->where('body', 'like', "%{$search}%"));
                 });
             })
