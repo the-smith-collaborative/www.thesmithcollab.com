@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Mail\Transport\GraphTransport;
 use App\Models\ContactSubmission;
 use App\Models\InternInterest;
+use App\Services\Microsoft\Graph;
 use Illuminate\Database\Eloquent\Relations\Relation;
-
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Mail::extend('graph', fn () => new GraphTransport($this->app->make(Graph::class)));
+
         // Short, stable names for the form records a conversation points to.
         Relation::enforceMorphMap([
             'contact_submission' => ContactSubmission::class,

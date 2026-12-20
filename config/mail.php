@@ -37,6 +37,10 @@ return [
 
     'mailers' => [
 
+        'graph' => [
+            'transport' => 'graph',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
@@ -82,6 +86,10 @@ return [
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
+
+        'graph' => [
+            'transport' => 'graph',
+        ],
                 'smtp',
                 'log',
             ],
@@ -91,6 +99,10 @@ return [
         'roundrobin' => [
             'transport' => 'roundrobin',
             'mailers' => [
+
+        'graph' => [
+            'transport' => 'graph',
+        ],
                 'ses',
                 'postmark',
             ],
