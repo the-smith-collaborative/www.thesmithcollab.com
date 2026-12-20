@@ -18,3 +18,6 @@
 .page-leadership .leader-body h2 { margin: 0 0 var(--space-6); }
 .page-leadership .leader-bio p { line-height: 1.75; margin: 0 0 var(--space-4); max-width: 62ch; }
 .page-leadership .leader-bio p:first-child { font-size: 1.1875rem; line-height: 1.6; font-weight: 600; color: var(--color-charcoal, #1A1A1A); }
+/* Headshots: fill the 4:5 frame; the crimson bar stays on top. */
+.page-leadership .leader-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.page-leadership .leader-portrait::after { z-index: 1; }

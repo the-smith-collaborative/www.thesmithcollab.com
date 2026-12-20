@@ -15,8 +15,8 @@
 
     <section class="leader" aria-labelledby="ralston">
         <div class="wrap leader-grid">
-            <div class="leader-portrait" role="img" aria-label="Photo placeholder for Ralston Smith">
-                <span aria-hidden="true">RS</span>
+            <div class="leader-portrait">
+                <img src="{{ asset('img/leadership/ralston-smith.webp') }}" alt="Ralston Smith" width="1086" height="1358" loading="lazy" decoding="async">
             </div>
             <div class="leader-body">
                 <p class="label-caps leader-title">Founder &amp; Chief Executive Officer</p>
@@ -36,8 +36,8 @@
 
     <section class="leader leader--flip" aria-labelledby="brooke">
         <div class="wrap leader-grid">
-            <div class="leader-portrait" role="img" aria-label="Photo placeholder for Brooke Ford">
-                <span aria-hidden="true">BF</span>
+            <div class="leader-portrait">
+                <img src="{{ asset('img/leadership/brooke-ford.webp') }}" alt="Brooke Ford" width="1200" height="1500" loading="lazy" decoding="async">
             </div>
             <div class="leader-body">
                 <p class="label-caps leader-title">Chief Operating Officer</p>

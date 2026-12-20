@@ -64,7 +64,7 @@
             </div>
             <div class="leader-cards">
                 <article class="leader-card">
-                    <div class="mini-portrait" aria-hidden="true"><span>RS</span></div>
+                    <div class="mini-portrait" aria-hidden="true"><img src="{{ asset('img/leadership/ralston-smith-square.webp') }}" alt="" width="96" height="96" loading="lazy" decoding="async"></div>
                     <div>
                         <h3 class="h4"><a href="{{ route('leadership') }}#ralston">Ralston Smith</a></h3>
                         <p class="label-caps">Founder &amp; Chief Executive Officer</p>
@@ -72,7 +72,7 @@
                     </div>
                 </article>
                 <article class="leader-card">
-                    <div class="mini-portrait" aria-hidden="true"><span>BF</span></div>
+                    <div class="mini-portrait" aria-hidden="true"><img src="{{ asset('img/leadership/brooke-ford-square.webp') }}" alt="" width="96" height="96" loading="lazy" decoding="async"></div>
                     <div>
                         <h3 class="h4"><a href="{{ route('leadership') }}#brooke">Brooke Ford</a></h3>
                         <p class="label-caps">Chief Operating Officer</p>
