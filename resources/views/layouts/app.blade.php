@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- Lets CSS collapse the mobile nav before app.js loads, so it doesn't flash open. --}}
+    <script>document.documentElement.classList.add('js');</script>
     @hasSection('title')
         <title>@yield('title') | {{ config('site.name') }}</title>
     @else
