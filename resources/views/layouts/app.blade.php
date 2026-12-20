@@ -30,6 +30,9 @@
     </main>
 
     @include('partials.footer')
+    @if (auth()->check() && in_array(strtolower(auth()->user()->email), config('admin.allowed_emails', []), true))
+        <a class="staff-return" href="{{ route('admin.inbox') }}" aria-label="Back to staff inbox"><span aria-hidden="true">&larr;</span> <span><span class="staff-return-prefix">Back to </span>staff inbox</span></a>
+    @endif
     @include('partials.back-to-top')
 </body>
 </html>

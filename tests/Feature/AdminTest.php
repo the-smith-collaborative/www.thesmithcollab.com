@@ -49,6 +49,19 @@ class AdminTest extends TestCase
         $this->get(route('home'))->assertOk()->assertSee('aria-label="Staff sign-in"', false)->assertSee('img/crab.webp');
     }
 
+    public function test_only_approved_signed_in_staff_have_a_return_link_on_public_pages(): void
+    {
+        $this->get(route('home'))->assertOk()->assertDontSee('aria-label="Back to staff inbox"', false);
+
+        $stranger = User::factory()->create(['email' => 'stranger@example.com']);
+        $this->actingAs($stranger)->get(route('home'))->assertOk()->assertDontSee('aria-label="Back to staff inbox"', false);
+
+        $this->actingAs($this->staff())->get(route('home'))->assertOk()->assertSee('aria-label="Back to staff inbox"', false)->assertSee('href="'.route('admin.inbox').'"', false);
+        $this->get(route('contact'))->assertOk()->assertSee('aria-label="Back to staff inbox"', false);
+        $this->post(route('admin.logout'))->assertRedirect();
+        $this->get(route('home'))->assertOk()->assertDontSee('aria-label="Back to staff inbox"', false);
+    }
+
     public function test_guests_are_sent_to_sign_in(): void
     {
         $this->get(route('admin.inbox'))->assertRedirect(route('admin.login'));

@@ -113,6 +113,8 @@ The little crab at the bottom right of every page opens the staff sign-in at `/a
 
 What it does:
 
+- **Public website preview.** Approved signed-in staff can use View the website from the dashboard, then return to the staff inbox with a persistent shortcut on public pages. Ordinary visitors never see the shortcut.
+
 - **Inbox.** Every contact message and internship application becomes a conversation. Filter by type, program/project, status or disposition, or search. Mark unwanted conversations Spam or Trash and restore them when needed. Quarantined conversations are hidden from the active inbox; Outlook stays unchanged.
 - **Replies.** Answers go out from hello@thesmithcollab.com through Microsoft Graph, and thread in the person's email. When the person writes back, `php artisan admin:sync-mail` brings the reply into the conversation and marks it "Waiting on us". The scheduler runs every five minutes. Replies are matched by the Outlook thread and sender, or by a unique subject reference (legacy numeric references remain supported). Unmatched mail stays in Outlook. An incoming reply does not restore a quarantined conversation.
 - **Internal notes, status and internship stages.** Moving an applicant to Hired saves them in People as a current intern. Conversation history records changes.
