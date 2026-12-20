@@ -1,0 +1,80 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Component: Tabs
+   ==========================================================================
+   Path in @import architecture: styles/components/tabs.css
+   Depends on: tokens/color.css, tokens/typography.css, tokens/state.css,
+   tokens/motion.css
+   Pairs with: assets/js/components/tabs.js (behavior — roving tabindex,
+   arrow-key navigation, panel switching. This file is style only.)
+
+   Canonical implementation — see assets/design instructions/first
+   Built/smith-collaborative-tabs.html for the reference demo. Underline
+   indicator, no fill, no border-box — sidesteps the rectangle-vs-pill
+   question the segmented control and tags each answered differently.
+   Built to the WAI-ARIA Tabs pattern: real roles, roving tabindex,
+   arrow-key navigation — see the JS file.
+   ========================================================================== */
+
+.tab {
+  font-family: var(--font-family-heading, sans-serif);
+  font-weight: 600;
+  font-size: 14px;
+  color: #5B5854;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 2px;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast, 120ms) var(--ease-standard, ease),
+    border-color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.tab:hover:not(:disabled):not([aria-selected="true"]) {
+  color: var(--color-charcoal, #1A1A1A);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--color-charcoal, #1A1A1A);
+  border-bottom-color: var(--color-deep-red, #B8232F);
+  font-weight: 700;
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+  border-radius: 4px;
+}
+
+.tab:disabled {
+  color: var(--disabled-text, #A39D93);
+  cursor: not-allowed;
+}
+
+.tablist {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--color-silver, #C4C1BC);
+}
+
+.tabpanel {
+  padding-top: 20px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #3A3835;
+  max-width: 64ch;
+}
+
+.tabpanel[hidden] {
+  display: none;
+}
+
+.tabpanel h3 {
+  font-family: var(--font-family-heading, sans-serif);
+  font-weight: var(--weight-h6, 600);
+  font-size: var(--font-h6, 0.9375rem);
+  line-height: var(--leading-h6, 1.35);
+  margin: 0 0 8px;
+  color: var(--color-charcoal, #1A1A1A);
+}

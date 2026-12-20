@@ -1,20 +1,21 @@
 {
-  "name": "thesmithcollaborative-site",
-  "version": "1.0.0",
-  "private": true,
-  "description": "The Smith Collaborative website (static HTML/CSS/JS)",
-  "scripts": {
-    "start": "live-server --port=8080",
-    "dev": "live-server --port=8080",
-    "build:css": "postcss assets/css/main.css -o dist/styles.min.css",
-    "watch:css": "postcss assets/css/main.css -o dist/styles.min.css --watch"
-  },
-  "devDependencies": {
-    "live-server": "^1.2.2",
-    "postcss": "^8.4.0",
-    "postcss-cli": "^11.0.0",
-    "postcss-import": "^16.0.0",
-    "postcss-preset-env": "^9.0.0",
-    "cssnano": "^7.0.0"
-  }
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vp build",
+        "dev": "vp dev"
+    },
+    "devDependencies": {
+        "concurrently": "^10.0.3",
+        "laravel-vite-plugin": "^3.1",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vite-plus": "1.8.0"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    }
 }

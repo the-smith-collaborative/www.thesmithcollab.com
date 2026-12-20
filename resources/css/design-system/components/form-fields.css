@@ -1,0 +1,455 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Component: Form fields
+   ==========================================================================
+   Path in @import architecture: styles/components/form-fields.css
+   Depends on: tokens/color.css, tokens/typography.css, tokens/spacing.css,
+   tokens/state.css, tokens/motion.css
+
+   Canonical implementation — see assets/design instructions/first
+   Built/smith-collaborative-form-fields.html for the reference demo.
+   Covers text input, textarea, select, checkbox, radio, and the
+   segmented control in one file — they weren't queued as separate
+   builds, so they share this one instead of five nearly-identical
+   files.
+
+   Default field borders use --field-border (Slate, ~3.49:1), not
+   --color-silver (~1.8:1) — Silver is under the 3:1 WCAG minimum for
+   interactive component boundaries. Error state is Crimson border /
+   Deep-Red text — Crimson never carries text, only borders and icons.
+   ========================================================================== */
+
+label {
+  font-family: var(--font-family-heading, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-charcoal, #1A1A1A);
+}
+
+.helper {
+  font-size: 12px;
+  color: #5B5854;
+}
+
+.helper.error {
+  color: var(--color-deep-red, #B8232F);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.helper.error svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  stroke: var(--color-crimson, #E4384B);
+}
+
+
+/* --------------------------------------------------------------------
+   Shared control base — text input, textarea, select
+   -------------------------------------------------------------------- */
+
+input[type="text"],
+input[type="email"],
+textarea,
+select {
+  font-family: var(--font-family-body, sans-serif);
+  /* 16px, not 14px — iOS Safari auto-zooms the viewport on focus for
+     any field smaller than this. */
+  font-size: var(--font-body, 1rem);
+  color: var(--color-charcoal, #1A1A1A);
+  background: var(--color-white, #fff);
+  border: 1.5px solid var(--field-border, #8C8983);
+  border-radius: var(--radius, 6px);
+  padding: 10px 13px;
+  width: 100%;
+  transition:
+    border-color var(--duration-fast, 120ms) var(--ease-standard, ease),
+    box-shadow var(--duration-fast, 120ms) var(--ease-standard, ease),
+    background-color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+input[type="text"]::placeholder,
+input[type="email"]::placeholder,
+textarea::placeholder {
+  color: var(--disabled-text, #A39D93);
+}
+
+input[type="text"]:hover:not(:disabled):not(:focus),
+input[type="email"]:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus) {
+  border-color: var(--deep-red-soft, #CB8790);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-deep-red, #B8232F);
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+input[type="text"]:disabled,
+input[type="email"]:disabled,
+textarea:disabled {
+  background: var(--disabled-bg, #F1EFEA);
+  border-color: var(--disabled-border, #C4C1BC);
+  color: var(--disabled-text, #A39D93);
+  cursor: not-allowed;
+}
+
+input.has-error,
+textarea.has-error,
+select.has-error {
+  border-color: var(--color-crimson, #E4384B);
+}
+
+input.has-error:hover:not(:disabled):not(:focus),
+textarea.has-error:hover:not(:disabled):not(:focus) {
+  border-color: var(--color-crimson, #E4384B);
+}
+
+input.has-error:focus,
+textarea.has-error:focus,
+select.has-error:focus {
+  box-shadow: 0 0 0 3px var(--focus-ring-danger, rgba(228, 56, 75, .85));
+}
+
+input[type="text"],
+input[type="email"] {
+  height: 40px;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+
+/* --------------------------------------------------------------------
+   Select
+   -------------------------------------------------------------------- */
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 40px;
+  padding-right: 38px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C8983' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px;
+}
+
+select:has(option[value=""]:checked) {
+  color: var(--disabled-text, #A39D93);
+}
+
+select:hover:not(:disabled):not(:focus) {
+  border-color: var(--deep-red-soft, #CB8790);
+}
+
+select:focus {
+  outline: none;
+  border-color: var(--color-deep-red, #B8232F);
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+select:disabled {
+  background-color: var(--disabled-bg, #F1EFEA);
+  border-color: var(--disabled-border, #C4C1BC);
+  color: var(--disabled-text, #A39D93);
+  cursor: not-allowed;
+}
+
+
+/* --------------------------------------------------------------------
+   Checkbox / Radio
+   -------------------------------------------------------------------- */
+
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkbox,
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 6px;
+  border-radius: var(--radius, 6px);
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.checkbox:not(:has(input:disabled)):hover,
+.radio:not(:has(input:disabled)):hover {
+  background: var(--color-blush, #F6D9DC);
+}
+
+.checkbox input,
+.radio input {
+  position: absolute;
+  opacity: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid var(--field-border, #8C8983);
+  background: var(--color-white, #fff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    border-color var(--duration-fast, 120ms) var(--ease-standard, ease),
+    background-color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.box svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transform: scale(.6);
+  stroke: var(--color-white, #fff);
+  transition:
+    opacity var(--duration-fast, 120ms) var(--ease-standard, ease),
+    transform var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.checkbox:hover input:not(:disabled):not(:checked) ~ .box {
+  border-color: var(--deep-red-soft, #CB8790);
+}
+
+.checkbox input:checked ~ .box {
+  background: var(--color-deep-red, #B8232F);
+  border-color: var(--color-deep-red, #B8232F);
+}
+
+.checkbox input:checked ~ .box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.checkbox input:focus-visible ~ .box {
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+.checkbox input.has-error ~ .box {
+  border-color: var(--color-crimson, #E4384B);
+}
+
+.checkbox input:disabled ~ .box {
+  background: var(--disabled-bg, #F1EFEA);
+  border-color: var(--disabled-border, #C4C1BC);
+}
+
+.checkbox input:disabled ~ .label-text {
+  color: var(--disabled-text, #A39D93);
+}
+
+.checkbox:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--field-border, #8C8983);
+  background: var(--color-white, #fff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.circle::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-deep-red, #B8232F);
+  opacity: 0;
+  transform: scale(.4);
+  transition:
+    opacity var(--duration-fast, 120ms) var(--ease-standard, ease),
+    transform var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.radio:hover input:not(:disabled):not(:checked) ~ .circle {
+  border-color: var(--deep-red-soft, #CB8790);
+}
+
+.radio input:checked ~ .circle {
+  border-color: var(--color-deep-red, #B8232F);
+}
+
+.radio input:checked ~ .circle::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.radio input:focus-visible ~ .circle {
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+.radio input:disabled ~ .circle {
+  background: var(--disabled-bg, #F1EFEA);
+  border-color: var(--disabled-border, #C4C1BC);
+}
+
+.radio input:disabled ~ .label-text {
+  color: var(--disabled-text, #A39D93);
+}
+
+.radio:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.label-text {
+  font-family: var(--font-family-body, sans-serif);
+  font-size: 14px;
+  color: var(--color-charcoal, #1A1A1A);
+}
+
+
+/* --------------------------------------------------------------------
+   Segmented control — same shape language as Buttons (radius,
+   box-shadow focus ring), not a rounded pill. Selected segment:
+   Deep-Red fill + white text, same treatment as .btn-primary.
+   -------------------------------------------------------------------- */
+
+.segmented {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  border: 1px solid var(--field-border, #8C8983);
+  border-radius: var(--radius, 6px);
+}
+
+.segment {
+  position: relative;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.seg-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-family: var(--font-family-heading, sans-serif);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 16px;
+  color: var(--color-charcoal, #1A1A1A);
+  background: var(--color-white, #fff);
+  border-right: 1px solid var(--field-border, #8C8983);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast, 120ms) var(--ease-standard, ease),
+    color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.segment:last-child .seg-label {
+  border-right: none;
+}
+
+.segment:first-child .seg-label {
+  border-top-left-radius: calc(var(--radius, 6px) - 1px);
+  border-bottom-left-radius: calc(var(--radius, 6px) - 1px);
+}
+
+.segment:last-child .seg-label {
+  border-top-right-radius: calc(var(--radius, 6px) - 1px);
+  border-bottom-right-radius: calc(var(--radius, 6px) - 1px);
+}
+
+.segment:hover input:not(:disabled):not(:checked) ~ .seg-label {
+  background: var(--color-blush, #F6D9DC);
+}
+
+.segment input:checked ~ .seg-label {
+  background: var(--color-deep-red, #B8232F);
+  color: var(--color-white, #fff);
+}
+
+.segment:hover input:checked:not(:disabled) ~ .seg-label {
+  background: #961C26;
+}
+
+.segment input:focus-visible ~ .seg-label {
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65)) inset;
+  position: relative;
+  z-index: 1;
+}
+
+.segment input:disabled ~ .seg-label {
+  background: var(--disabled-bg, #F1EFEA);
+  color: var(--disabled-text, #A39D93);
+  cursor: not-allowed;
+}
+
+@media (max-width: 620px) {
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: row;
+  }
+
+  .seg-label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .segment:first-child .seg-label,
+  .segment:last-child .seg-label {
+    border-radius: 0;
+  }
+
+  .segment:nth-child(1) .seg-label {
+    border-top-left-radius: calc(var(--radius, 6px) - 1px);
+  }
+
+  .segment:nth-child(3) .seg-label {
+    border-top-right-radius: calc(var(--radius, 6px) - 1px);
+    border-right: none;
+  }
+
+  .segment:nth-child(4) .seg-label {
+    border-bottom-left-radius: calc(var(--radius, 6px) - 1px);
+  }
+
+  .segment:nth-child(6) .seg-label {
+    border-bottom-right-radius: calc(var(--radius, 6px) - 1px);
+    border-right: none;
+  }
+
+  .segment:nth-child(-n+3) .seg-label {
+    border-bottom: 1px solid var(--field-border, #8C8983);
+  }
+}

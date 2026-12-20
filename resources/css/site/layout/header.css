@@ -1,0 +1,16 @@
+/* Sticky header: large on load, compact after scrolling (see resources/js/app.js). */
+.site-header { position: sticky; top: 0; z-index: 40; background: var(--color-white, #fff); padding-block: var(--space-5); border-bottom: 1px solid var(--color-silver, #C4C1BC); transition: padding .35s ease, box-shadow .35s ease; }
+.site-header.is-scrolled { padding-block: var(--space-2); box-shadow: 0 6px 18px rgba(26, 26, 26, .08); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; }
+.site-header .wrap > a { display: flex; align-items: center; gap: var(--space-4); color: var(--color-charcoal, #1A1A1A); text-decoration: none; }
+.site-name { font-family: "Open Sans", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.01em; transition: font-size .35s ease; }
+.site-header.is-scrolled .site-name { font-size: 1.0625rem; }
+@media (prefers-reduced-motion: reduce) {
+    .site-name { transition: none; }
+}
+.site-header img { height: 88px; width: auto; transition: height .35s ease; animation: header-enter .9s cubic-bezier(.2, .7, .2, 1) both; }
+.site-header.is-scrolled img { height: 40px; }
+@keyframes header-enter { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+    .site-header, .site-header img { transition: none; animation: none; }
+}

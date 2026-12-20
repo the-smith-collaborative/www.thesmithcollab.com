@@ -1,0 +1,4 @@
+/* Fixed back-to-top link. */
+.back-to-top { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 50; display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius, 6px); background: var(--color-deep-red, #B8232F); color: var(--color-white, #fff); font-weight: 700; font-size: 0.875rem; text-decoration: none; box-shadow: 0 8px 18px rgba(26, 26, 26, .25); }
+.back-to-top:hover { background: #961C26; }
+.back-to-top:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65)); }
