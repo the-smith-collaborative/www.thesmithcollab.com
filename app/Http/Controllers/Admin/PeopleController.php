@@ -17,7 +17,7 @@ class PeopleController extends Controller
         $search = trim((string) $request->query('q'));
 
         $people = $this->query($kind, $search)->with('latestConversation')->paginate(25)->withQueryString();
-        $counts = Person::saved()->selectRaw('kind, count(*) as total')->groupBy('kind')->pluck('total', 'kind');
+        $counts = Person::inDirectory()->selectRaw('kind, count(*) as total')->groupBy('kind')->pluck('total', 'kind');
 
         return view('admin.people', compact('people', 'counts', 'kind', 'search'));
     }
@@ -47,7 +47,7 @@ class PeopleController extends Controller
 
     private function query(?string $kind, string $search)
     {
-        return Person::saved()
+        return Person::inDirectory()
             ->when(in_array($kind, ['customer', 'intern'], true), fn ($q) => $q->where('kind', $kind))
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")->orWhere('organization', 'like', "%{$search}%")))
             ->orderBy('name');

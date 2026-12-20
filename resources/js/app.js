@@ -96,3 +96,13 @@ function initMobileNav(header) {
 
     wide.addEventListener('change', () => setOpen(false));
 }
+
+// Lift the back-to-top button while the footer's legal row is on screen,
+// so it doesn't cover the links or the staff crab at the end of that row.
+const backToTop = document.querySelector('.back-to-top');
+const legalRow = document.querySelector('.footer-legal');
+if (backToTop && legalRow && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+        backToTop.classList.toggle('is-lifted', entry.isIntersecting);
+    }).observe(legalRow);
+}

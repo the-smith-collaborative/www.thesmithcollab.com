@@ -29,7 +29,7 @@ class Person extends Model
     }
 
     /** People staff have saved as a customer or intern. */
-    public function scopeSaved(Builder $query): void
+    public function scopeInDirectory(Builder $query): void
     {
         $query->whereNotNull('kind');
     }

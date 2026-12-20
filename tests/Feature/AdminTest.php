@@ -67,6 +67,8 @@ class AdminTest extends TestCase
 
         config(['admin.dev_login' => true]);
         $this->app['env'] = 'local';
+        // Outside the testing environment Laravel checks CSRF tokens again; this test is about the dev sign-in, not CSRF.
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
 
         $this->post(route('admin.dev-login'), ['email' => 'nobody@example.com'])->assertRedirect(route('admin.login'));
         $this->assertGuest();
@@ -155,7 +157,7 @@ class AdminTest extends TestCase
 
         $this->assertSame('conv-1', $conversation->refresh()->graph_conversation_id);
         Http::assertSent(fn ($request) => str_contains($request->url(), '/users/hello%40thesmithcollab.com/messages')
-            && $request['subject'] === 'Re: Your message to The Smith Collaborative [SC-'.$conversation->id.']');
+            && ($request['subject'] ?? null) === 'Re: Your message to The Smith Collaborative [SC-'.$conversation->id.']');
     }
 
     public function test_notes_status_and_saving_a_person(): void

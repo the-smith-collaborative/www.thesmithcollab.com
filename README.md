@@ -2,7 +2,7 @@
 
 The Laravel 13 site for [thesmithcollab.com](https://www.thesmithcollab.com): 13 pages, a contact form and an internship interest form. Both forms save each submission to the database and email it to `hello@thesmithcollab.com`.
 
-- **Stack:** Laravel 13 (PHP 8.3 or newer), Blade views, Vite, plain CSS built on the Smith Collaborative design system.
+- **Stack:** Laravel 13 (PHP 8.4 or newer), Blade views, Vite, plain CSS built on the Smith Collaborative design system.
 - **No tracking:** no analytics, ad scripts or tracking cookies, and the forms store only what people type (no IP addresses). If you add anything that tracks visitors, update the privacy policy first.
 
 ## Run it on your Mac
@@ -62,7 +62,7 @@ Each page view sets its body class with `@section('body_class', 'page-about')`. 
 
 Before the first deploy:
 
-- **PHP version:** in cPanel, set the site's PHP version to **8.3 or newer**. Laravel 13 doesn't run on 8.2.
+- **PHP version:** in cPanel, set the site's PHP version to **8.4 or newer**. The locked packages (Symfony 8, which Laravel 13 uses) need PHP 8.4.1 or later, so 8.3 won't work.
 - **Database:** create a MySQL database and user in cPanel.
 - **Mailboxes:** create `hello@`, `privacy@` and `accessibility@thesmithcollab.com` (aliases to one inbox are fine). Note the SMTP settings for `hello@`.
 - **Document root:** Laravel serves from `public/`. Point the domain's document root at this app's `public` folder, so the rest of the app stays outside the web root.
