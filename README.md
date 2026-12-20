@@ -108,11 +108,48 @@ SITE_INBOX=hello@thesmithcollab.com
 
 `storage/` and `bootstrap/cache/` must be writable by the web server.
 
+## Staff backend
+
+The little crab at the bottom right of every page opens the staff sign-in at `/admin`. The crab only hides the door. Two things keep it locked: Microsoft sign-in, which only accepts accounts in our own Microsoft tenant, and the approved list in `ADMIN_ALLOWED_EMAILS`. That list is checked again on every page, so taking someone off it locks them out right away. Right now it holds r.smith@ and brooke.ford@.
+
+What it does:
+
+- **Inbox.** Every contact message and internship application becomes a conversation. Filter by type or "Needs a reply", or search.
+- **Replies.** Answers go out from hello@thesmithcollab.com through Microsoft Graph, and they thread in the person's email. When the person writes back, `php artisan admin:sync-mail` brings the reply into the conversation and marks it "Waiting on us". The scheduler runs that every five minutes. Replies are matched by their Outlook thread, or by the `[SC-123]` tag in the subject. Other mail to hello@ is left alone in Outlook.
+- **Internal notes, status and internship stages.** Moving an applicant to Hired saves them in People as a current intern.
+- **People.** Customers and interns the team saves, with their status. Export to CSV.
+- **Reply templates** live in `config/admin.php`.
+
+### Testing it on your Mac before Microsoft is set up
+
+Run `php artisan migrate`, then set `ADMIN_DEV_LOGIN=true` in `.env`. The sign-in page then shows a "Sign in without Microsoft" box for the two approved accounts. This only works when `APP_ENV=local`. Replies are written to `storage/logs/laravel.log` and not sent. Leave `ADMIN_DEV_LOGIN=false` everywhere else.
+
+### Register the Microsoft app (once)
+
+In the Microsoft Entra admin center for thesmithcollab.com:
+
+1. **App registrations → New registration.** Name it "SC Admin". Choose "Accounts in this organizational directory only". Add redirect URIs (Web) `https://www.thesmithcollab.com/admin/auth/callback` and `http://localhost:8000/admin/auth/callback`.
+2. Copy the **Directory (tenant) ID** and **Application (client) ID** into `MICROSOFT_TENANT_ID` and `MICROSOFT_CLIENT_ID`.
+3. **Certificates & secrets → New client secret.** Put the value in `MICROSOFT_CLIENT_SECRET`, in `.env` only. Note when it expires.
+4. **API permissions.** Add Microsoft Graph *delegated* `User.Read`, and *application* `Mail.Send` and `Mail.ReadWrite`. Then **Grant admin consent**.
+5. **Limit mail access to hello@.** Application mail permissions reach every mailbox until you limit them. In Exchange Online PowerShell, put hello@ in a mail-enabled security group (for example `sc-admin-mailbox@thesmithcollab.com`), then run:
+   `New-ApplicationAccessPolicy -AppId <client id> -PolicyScopeGroupId sc-admin-mailbox@thesmithcollab.com -AccessRight RestrictAccess -Description "SC Admin: hello@ only"`
+6. **Enterprise applications → SC Admin → Properties.** Set "Assignment required" to Yes. Under **Users and groups**, assign Ralston and Brooke.
+7. hello@ works best as a **shared mailbox**, so both of you can also see it in Outlook.
+
+### On Bluehost
+
+Run `php artisan migrate --force` after deploying. Add one cron job in cPanel, every minute:
+
+```
+cd /home/USERNAME/thesmithcollab && php artisan schedule:run >> /dev/null 2>&1
+```
+
 ## Still to do
 
 - Leadership headshots (the pages use initials for now).
 - Attorney review of the privacy, terms and accessibility pages.
-- A simple admin screen for reading saved submissions. Until then, they arrive by email and are in the database.
+- Register the Microsoft Entra app for the staff backend (steps above).
 
 ## Archive
 

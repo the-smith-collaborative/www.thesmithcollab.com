@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\InternshipController;
 use App\Http\Controllers\SitemapController;
@@ -29,3 +30,27 @@ Route::post('/internship', [InternshipController::class, 'store'])
 
 // For search engines
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap.xml');
+
+// Staff backend. Reached from the crab in the footer; Microsoft sign-in keeps it private.
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [Admin\AuthController::class, 'show'])->name('login');
+        Route::get('/auth/redirect', [Admin\AuthController::class, 'redirect'])->name('auth.redirect');
+        Route::get('/auth/callback', [Admin\AuthController::class, 'callback'])->name('auth.callback');
+        Route::post('/dev-login', [Admin\AuthController::class, 'devLogin'])->name('dev-login');
+    });
+
+    Route::middleware(['auth', 'staff'])->group(function () {
+        Route::post('/logout', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::get('/', [Admin\InboxController::class, 'index'])->name('inbox');
+        Route::get('/conversations/{conversation}', [Admin\ConversationController::class, 'show'])->name('conversations.show');
+        Route::post('/conversations/{conversation}/reply', [Admin\ConversationController::class, 'reply'])->name('conversations.reply');
+        Route::post('/conversations/{conversation}/notes', [Admin\ConversationController::class, 'note'])->name('conversations.note');
+        Route::patch('/conversations/{conversation}', [Admin\ConversationController::class, 'update'])->name('conversations.update');
+        Route::post('/conversations/{conversation}/save-person', [Admin\ConversationController::class, 'savePerson'])->name('conversations.save-person');
+        Route::get('/people', [Admin\PeopleController::class, 'index'])->name('people');
+        Route::get('/people/export', [Admin\PeopleController::class, 'export'])->name('people.export');
+        Route::patch('/people/{person}', [Admin\PeopleController::class, 'update'])->name('people.update');
+        Route::view('/templates', 'admin.templates')->name('templates');
+    });
+});

@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Microsoft Entra ID (staff sign-in) and Microsoft Graph (mail from hello@).
+    'microsoft' => [
+        'tenant_id' => env('MICROSOFT_TENANT_ID'),
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'redirect' => env('MICROSOFT_REDIRECT_URI', rtrim(env('APP_URL', 'http://localhost:8000'), '/').'/admin/auth/callback'),
+        'mailbox' => env('MICROSOFT_MAILBOX', 'hello@thesmithcollab.com'),
+    ],
+
 ];

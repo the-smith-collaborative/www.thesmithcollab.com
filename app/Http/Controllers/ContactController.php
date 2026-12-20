@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreContactRequest;
 use App\Mail\ContactSubmitted;
 use App\Models\ContactSubmission;
+use App\Services\InboxRecorder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -15,9 +16,10 @@ class ContactController extends Controller
      * Save a contact form submission and email it to the site inbox.
      * The submission is kept even if the email fails, so nothing is lost.
      */
-    public function store(StoreContactRequest $request): RedirectResponse
+    public function store(StoreContactRequest $request, InboxRecorder $inbox): RedirectResponse
     {
         $submission = ContactSubmission::create($request->safe()->except('website'));
+        $inbox->contact($submission);
 
         try {
             Mail::to(config('site.inbox'))->send(new ContactSubmitted($submission));

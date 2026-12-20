@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Person;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class PeopleController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $kind = $request->query('kind');
+        $search = trim((string) $request->query('q'));
+
+        $people = $this->query($kind, $search)->with('latestConversation')->paginate(25)->withQueryString();
+        $counts = Person::saved()->selectRaw('kind, count(*) as total')->groupBy('kind')->pluck('total', 'kind');
+
+        return view('admin.people', compact('people', 'counts', 'kind', 'search'));
+    }
+
+    public function update(Request $request, Person $person)
+    {
+        $statuses = array_keys(config("admin.person_statuses.{$person->kind}", []));
+        $data = $request->validate(['status' => ['required', Rule::in($statuses)]]);
+        $person->update($data);
+
+        return back()->with('status', "{$person->name} is now ".$person->statusLabel().'.');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $people = $this->query($request->query('kind'), trim((string) $request->query('q')))->get();
+
+        return response()->streamDownload(function () use ($people) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Name', 'Email', 'Organization or school', 'Kind', 'Status', 'Came from', 'Saved']);
+            foreach ($people as $p) {
+                fputcsv($out, [$p->name, $p->email, $p->organization, ucfirst((string) $p->kind), $p->statusLabel(), str_replace('_', ' ', (string) $p->source), $p->saved_at?->toDateString()]);
+            }
+            fclose($out);
+        }, 'smith-collaborative-people-'.now()->toDateString().'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    private function query(?string $kind, string $search)
+    {
+        return Person::saved()
+            ->when(in_array($kind, ['customer', 'intern'], true), fn ($q) => $q->where('kind', $kind))
+            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")->orWhere('organization', 'like', "%{$search}%")))
+            ->orderBy('name');
+    }
+}
