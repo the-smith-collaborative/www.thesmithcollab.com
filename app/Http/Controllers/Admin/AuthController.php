@@ -8,14 +8,13 @@ use App\Services\Microsoft\MicrosoftLogin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Throwable;
 
 class AuthController extends Controller
 {
-    public function __construct(private MicrosoftLogin $microsoft)
-    {
-    }
+    public function __construct(private MicrosoftLogin $microsoft) {}
 
     public function show(): View
     {
@@ -32,7 +31,7 @@ class AuthController extends Controller
         }
 
         $start = $this->microsoft->start();
-        $request->session()->put('admin.oauth', ['state' => $start['state'], 'verifier' => $start['verifier']]);
+        $request->session()->put('admin.oauth', ['state' => $start['state'], 'verifier' => $start['verifier'], 'nonce' => $start['nonce']]);
 
         return redirect()->away($start['url']);
     }
@@ -45,14 +44,14 @@ class AuthController extends Controller
             return redirect()->route('admin.login')->with('error', 'Sign-in was cancelled or refused by Microsoft.');
         }
 
-        if (! $saved || ! hash_equals($saved['state'], (string) $request->query('state')) || ! $request->filled('code')) {
+        if (! $saved || ! hash_equals($saved['state'], (string) $request->query('state')) || ! $request->filled('code') || empty($saved['nonce'])) {
             return redirect()->route('admin.login')->with('error', 'That sign-in link expired. Please try again.');
         }
 
         try {
-            $account = $this->microsoft->finish($request->query('code'), $saved['verifier']);
+            $account = $this->microsoft->finish($request->query('code'), $saved['verifier'], $saved['nonce']);
         } catch (Throwable $e) {
-            report($e);
+            Log::warning('Microsoft staff sign-in validation failed', ['error_type' => get_class($e)]);
 
             return redirect()->route('admin.login')->with('error', 'We could not finish signing you in with Microsoft. Please try again.');
         }
@@ -86,6 +85,9 @@ class AuthController extends Controller
         }
 
         $user = User::firstOrNew(['email' => $email]);
+        if ($oid && $user->microsoft_oid && $user->microsoft_oid !== $oid) {
+            return redirect()->route('admin.login')->with('error', 'This Microsoft identity does not match the approved staff account.');
+        }
         $user->name = $name ?: $user->name ?: $email;
         $user->microsoft_oid = $oid ?? $user->microsoft_oid;
         $user->save();

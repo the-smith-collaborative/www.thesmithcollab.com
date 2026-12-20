@@ -27,3 +27,18 @@ document.querySelectorAll('[data-confirm]').forEach((button) => {
 document.querySelectorAll('[data-autosubmit]').forEach((select) => {
     select.addEventListener('change', () => select.form.requestSubmit());
 });
+
+// Prevent repeated clicking/submission while the confirmed reply is being sent.
+document.querySelectorAll('[data-send-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (form.dataset.sending === 'true') {
+            event.preventDefault();
+            return;
+        }
+        form.dataset.sending = 'true';
+        if (event.submitter) {
+            event.submitter.disabled = true;
+            event.submitter.textContent = 'Sending…';
+        }
+    });
+});

@@ -5,7 +5,7 @@
 </head>
 <body>
 @php
-    $needsReply = \App\Models\Conversation::needsReply()->count();
+    $needsReply = \App\Models\Conversation::accessibleTo(auth()->user())->needsReply()->count();
     $staff = auth()->user();
 @endphp
 <div class="ad-shell">
@@ -20,6 +20,10 @@
             </a>
             <a class="ad-nav-link" href="{{ route('admin.people') }}" @if (request()->routeIs('admin.people*')) aria-current="page" @endif>People</a>
             <a class="ad-nav-link" href="{{ route('admin.templates') }}" @if (request()->routeIs('admin.templates')) aria-current="page" @endif>Reply templates</a>
+            @if ($staff->isAdministrator())
+                <a class="ad-nav-link" href="{{ route('admin.programs') }}" @if (request()->routeIs('admin.programs*')) aria-current="page" @endif>Programs &amp; projects</a>
+                <a class="ad-nav-link" href="{{ route('admin.audit') }}" @if (request()->routeIs('admin.audit')) aria-current="page" @endif>Audit log</a>
+            @endif
             <a class="ad-nav-link" href="{{ route('home') }}">View the website</a>
         </nav>
         <div class="ad-user">

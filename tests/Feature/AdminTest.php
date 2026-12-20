@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactSubmission;
 use App\Models\Conversation;
 use App\Models\InternInterest;
 use App\Models\Person;
 use App\Models\User;
 use App\Services\InboxRecorder;
-use App\Models\ContactSubmission;
+use Firebase\JWT\JWT;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -68,7 +70,7 @@ class AdminTest extends TestCase
         config(['admin.dev_login' => true]);
         $this->app['env'] = 'local';
         // Outside the testing environment Laravel checks CSRF tokens again; this test is about the dev sign-in, not CSRF.
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
 
         $this->post(route('admin.dev-login'), ['email' => 'nobody@example.com'])->assertRedirect(route('admin.login'));
         $this->assertGuest();
@@ -77,16 +79,33 @@ class AdminTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_microsoft_callback_signs_in_an_approved_account(): void
+    private function mockSignedMicrosoftToken(array $overrides = []): void
     {
         config(['services.microsoft.tenant_id' => 'tenant-1', 'services.microsoft.client_id' => 'client', 'services.microsoft.client_secret' => 'secret']);
-        $idToken = 'x.'.rtrim(strtr(base64_encode(json_encode(['tid' => 'tenant-1', 'oid' => 'oid-123'])), '+/', '-_'), '=').'.y';
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($key, $private);
+        $details = openssl_pkey_get_details($key);
+        $base64url = fn ($value) => rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+        $token = JWT::encode(array_merge([
+            'tid' => 'tenant-1', 'oid' => 'oid-123', 'aud' => 'client',
+            'iss' => 'https://login.microsoftonline.com/tenant-1/v2.0',
+            'nonce' => 'nonce-test', 'iat' => time() - 5, 'nbf' => time() - 5, 'exp' => time() + 300,
+        ], $overrides), $private, 'RS256', 'test-key');
         Http::fake([
-            'login.microsoftonline.com/*' => Http::response(['id_token' => $idToken, 'access_token' => 'token']),
+            'login.microsoftonline.com/*/discovery/v2.0/keys' => Http::response(['keys' => [[
+                'kid' => 'test-key', 'kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256',
+                'n' => $base64url($details['rsa']['n']), 'e' => $base64url($details['rsa']['e']),
+            ]]]),
+            'login.microsoftonline.com/*/oauth2/v2.0/token' => Http::response(['id_token' => $token, 'access_token' => 'token']),
             'graph.microsoft.com/v1.0/me*' => Http::response(['id' => 'oid-123', 'displayName' => 'Brooke Ford', 'mail' => 'Brooke.Ford@thesmithcollab.com']),
         ]);
+    }
 
-        $this->withSession(['admin.oauth' => ['state' => 'abc', 'verifier' => 'v']])
+    public function test_microsoft_callback_signs_in_an_approved_account(): void
+    {
+        $this->mockSignedMicrosoftToken();
+
+        $this->withSession(['admin.oauth' => ['state' => 'abc', 'verifier' => 'v', 'nonce' => 'nonce-test']])
             ->get(route('admin.auth.callback', ['code' => 'c', 'state' => 'abc']))
             ->assertRedirect(route('admin.inbox'));
 
@@ -95,19 +114,28 @@ class AdminTest extends TestCase
 
     public function test_microsoft_callback_rejects_another_tenant_and_a_bad_state(): void
     {
-        config(['services.microsoft.tenant_id' => 'tenant-1', 'services.microsoft.client_id' => 'client', 'services.microsoft.client_secret' => 'secret']);
-        $idToken = 'x.'.rtrim(strtr(base64_encode(json_encode(['tid' => 'other', 'oid' => 'o'])), '+/', '-_'), '=').'.y';
-        Http::fake(['login.microsoftonline.com/*' => Http::response(['id_token' => $idToken, 'access_token' => 'token'])]);
+        $this->mockSignedMicrosoftToken(['tid' => 'other']);
 
-        $this->withSession(['admin.oauth' => ['state' => 'abc', 'verifier' => 'v']])
+        $this->withSession(['admin.oauth' => ['state' => 'abc', 'verifier' => 'v', 'nonce' => 'nonce-test']])
             ->get(route('admin.auth.callback', ['code' => 'c', 'state' => 'wrong']))
             ->assertRedirect(route('admin.login'));
 
-        $this->withSession(['admin.oauth' => ['state' => 'abc', 'verifier' => 'v']])
+        $this->withSession(['admin.oauth' => ['state' => 'abc', 'verifier' => 'v', 'nonce' => 'nonce-test']])
             ->get(route('admin.auth.callback', ['code' => 'c', 'state' => 'abc']))
             ->assertRedirect(route('admin.login'));
 
         $this->assertGuest();
+    }
+
+    public function test_microsoft_callback_rejects_wrong_audience_nonce_and_expiry(): void
+    {
+        foreach ([['aud' => 'wrong'], ['nonce' => 'wrong'], ['exp' => time() - 20]] as $overrides) {
+            $this->mockSignedMicrosoftToken($overrides);
+            $this->withSession(['admin.oauth' => ['state' => 'abc', 'verifier' => 'v', 'nonce' => 'nonce-test']])
+                ->get(route('admin.auth.callback', ['code' => 'c', 'state' => 'abc']))
+                ->assertRedirect(route('admin.login'));
+            $this->assertGuest();
+        }
     }
 
     public function test_form_submissions_land_in_the_inbox(): void
@@ -157,7 +185,7 @@ class AdminTest extends TestCase
 
         $this->assertSame('conv-1', $conversation->refresh()->graph_conversation_id);
         Http::assertSent(fn ($request) => str_contains($request->url(), '/users/hello%40thesmithcollab.com/messages')
-            && ($request['subject'] ?? null) === 'Re: Your message to The Smith Collaborative [SC-'.$conversation->id.']');
+            && ($request['subject'] ?? null) === 'Re: Your message to The Smith Collaborative '.$conversation->tag());
     }
 
     public function test_notes_status_and_saving_a_person(): void
@@ -213,7 +241,7 @@ class AdminTest extends TestCase
             'conversation_id' => $conversation->id, 'direction' => 'out',
             'body' => 'Are you available next week?', 'from_email' => 'hello@thesmithcollab.com',
         ]);
-        Http::assertSent(fn ($request) => ($request['subject'] ?? null) === 'Project kickoff [SC-'.$conversation->id.']'
+        Http::assertSent(fn ($request) => ($request['subject'] ?? null) === 'Project kickoff '.$conversation->tag()
             && ($request['toRecipients'][0]['emailAddress']['address'] ?? null) === $person->email
             && str_contains($request->url(), '/users/hello%40thesmithcollab.com/messages'));
 
@@ -280,7 +308,7 @@ class AdminTest extends TestCase
         Http::fake([
             'login.microsoftonline.com/*' => Http::response(['access_token' => 'app']),
             'graph.microsoft.com/*' => Http::response(['value' => [
-                ['id' => 'm1', 'conversationId' => 'x', 'subject' => 'Re: Your message [SC-'.$conversation->id.']', 'receivedDateTime' => now()->toIso8601String(),
+                ['id' => 'm1', 'conversationId' => 'x', 'subject' => 'Re: Your message '.$conversation->tag(), 'receivedDateTime' => now()->toIso8601String(),
                     'from' => ['emailAddress' => ['address' => 'jordan@example.com', 'name' => 'Jordan Ellis']], 'uniqueBody' => ['content' => 'Thursday works!']],
                 ['id' => 'm2', 'conversationId' => 'y', 'subject' => 'Unrelated', 'receivedDateTime' => now()->toIso8601String(),
                     'from' => ['emailAddress' => ['address' => 'news@example.com']], 'uniqueBody' => ['content' => 'Newsletter']],

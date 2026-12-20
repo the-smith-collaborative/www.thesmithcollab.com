@@ -2,6 +2,7 @@
 
 namespace App\Services\Microsoft;
 
+use App\Services\MailSync;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -98,7 +99,7 @@ class Graph
 
     private function appToken(): string
     {
-        return Cache::remember('microsoft.graph.app_token', now()->addMinutes(50), function () {
+        return Cache::remember('microsoft.graph.app_token.'.MailSync::scopeKey(), now()->addMinutes(50), function () {
             return Http::asForm()->post('https://login.microsoftonline.com/'.config('services.microsoft.tenant_id').'/oauth2/v2.0/token', [
                 'client_id' => config('services.microsoft.client_id'),
                 'client_secret' => config('services.microsoft.client_secret'),

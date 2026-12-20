@@ -8,10 +8,12 @@
         <div><h1>New email</h1><p>Start a new conversation with {{ $person->name }}.</p></div>
     </div>
 
-    <form method="POST" action="{{ route('admin.people.send-email', $person) }}" class="ad-card ad-email-form">
+    <form method="POST" action="{{ route('admin.people.send-email', $person) }}" class="ad-card ad-email-form" data-send-form>
         @csrf
+        <input type="hidden" name="send_token" value="{{ \Illuminate\Support\Str::uuid() }}">
         <dl class="ad-dl">
             <dt>From</dt><dd>{{ config('services.microsoft.mailbox') }}</dd>
+            <dt>Program</dt><dd>{{ $person->program->name }}</dd>
             <dt>To</dt><dd>{{ $person->name }} &lt;{{ $person->email }}&gt;</dd>
         </dl>
 

@@ -36,4 +36,9 @@ class User extends Authenticatable
         return collect(preg_split('/\s+/', trim($this->name)))
             ->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
     }
+
+    public function isAdministrator(): bool
+    {
+        return in_array(strtolower($this->email), config('admin.admin_emails', []), true);
+    }
 }

@@ -66,7 +66,10 @@
                 <p>Prefer to call? <a href="tel:+18044139193" style="color: var(--color-deep-red, #B8232F); font-weight: 700">804-413-9193</a></p>
             </div>
 
-            <form class="intern-form raised-card" id="intern-form" method="POST" action="{{ route('internship.store') }}" aria-label="Internship interest form">
+            @isset($program)
+                <p><strong>Program / project:</strong> {{ $program->name }}</p>
+            @endisset
+            <form class="intern-form raised-card" id="intern-form" method="POST" action="{{ isset($program) ? route('program.internship.store', ['program' => $program->slug]) : route('internship.store') }}" aria-label="Internship interest form">
                 @if (session('status'))
                     <p class="form-success" role="status">{{ session('status') }}</p>
                 @endif

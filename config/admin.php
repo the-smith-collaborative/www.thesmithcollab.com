@@ -12,6 +12,12 @@ return [
         explode(',', env('ADMIN_ALLOWED_EMAILS', 'r.smith@thesmithcollab.com,brooke.ford@thesmithcollab.com'))
     ))),
 
+    // Elevated staff privileges are separate from sign-in authorization.
+    'admin_emails' => array_values(array_filter(array_map(
+        fn ($email) => strtolower(trim($email)),
+        explode(',', env('ADMIN_ADMIN_EMAILS', 'r.smith@thesmithcollab.com,brooke.ford@thesmithcollab.com'))
+    ))),
+
     // Local-only sign-in without Microsoft, for testing before the Entra app exists.
     // Ignored unless APP_ENV=local. Never turn this on in production.
     'dev_login' => (bool) env('ADMIN_DEV_LOGIN', false),
