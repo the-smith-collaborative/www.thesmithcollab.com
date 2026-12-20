@@ -1,0 +1,77 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Module: Interaction State
+   ==========================================================================
+   Path in @import architecture: styles/tokens/state.css
+
+   Scope: focus, disabled, and interactive-border tokens — state changes
+   that apply across many components rather than belonging to any one
+   of them. Depends on styles/tokens/color.css for the raw hex values
+   it references; contains no new raw colors of its own except where
+   noted.
+
+   RESOLVED:
+   - Focus ring opacity values were run through a contrast checker
+     against WCAG 2.4.11 (non-text contrast, 3:1 minimum) on every
+     surface they land on. The original values (35% / 55% deep-red,
+     35% crimson, 55% white-on-dark) all failed: 1.84:1, 2.72:1,
+     1.66:1, and 2.18:1 (white-on-Crimson case) respectively — a
+     keyboard user would have struggled to see focus at all on a light
+     surface. Opacities below are the lowest values that clear 3:1,
+     with a small margin rather than sitting exactly on the line.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------
+   1. Focus
+   -------------------------------------------------------------------- */
+
+:root {
+  --focus-color: var(--color-deep-red);
+  --focus-ring: rgba(184, 35, 47, .65);         /* default: light surfaces — 3.33:1 vs white */
+  --focus-ring-strong: rgba(184, 35, 47, .80);  /* small controls (checkbox-sized) needing more punch — 4.50:1 vs white */
+  --focus-ring-danger: rgba(228, 56, 75, .85);  /* destructive controls — Crimson tops out lower than Deep-Red even opaque, needs higher opacity to clear 3:1; 3.53:1 vs white */
+  --focus-outline-width: 2px;                    /* solid-outline pattern: links, cards — anything a ring would clip */
+  --focus-outline-offset: 2px;
+}
+
+/* Surface-scoped override: a translucent deep-red ring reads fine on
+   Paper/Blush but sits too close in value to Charcoal/Crimson to
+   register as a focus change at all. Applied by whichever surface
+   wrapper class is active — see styles/theme/surfaces.css. 80%,
+   not 55%: 55% white-on-Crimson only clears 2.18:1 (fails 3:1); 80%
+   clears 3.18:1 on Crimson and is comfortably higher-contrast on
+   Charcoal too (~14:1), so one shared value covers the worse case
+   without needing a separate override per surface. */
+.surface-charcoal, .surface-crimson {
+  --focus-ring: rgba(255, 255, 255, .80);
+}
+
+
+/* --------------------------------------------------------------------
+   2. Disabled — one flat system, not per-component opacity values.
+   Text/icon color is universal; background/border are applied per
+   component only where that component has a fill or border to gray
+   out in the first place (Ghost buttons, for example, stay
+   transparent even disabled, since they're never filled otherwise).
+   -------------------------------------------------------------------- */
+
+:root {
+  --disabled-bg: #F1EFEA;
+  --disabled-text: #A39D93;
+  --disabled-border: var(--color-silver); /* #C4C1BC */
+}
+
+
+/* --------------------------------------------------------------------
+   3. Interactive border — the AA-safe default border color for any
+   focusable/interactive component (inputs, selects, checkboxes,
+   radios, focusable cards). NOT the same token as decorative borders
+   (--color-silver, ~1.8:1) — this one clears the 3:1 WCAG minimum for
+   UI-component boundaries.
+   -------------------------------------------------------------------- */
+
+:root {
+  --field-border: var(--color-slate); /* #8C8983, ~3.49:1 against white */
+  --deep-red-soft: #CB8790; /* hover-only preview, lighter than --focus-color */
+}

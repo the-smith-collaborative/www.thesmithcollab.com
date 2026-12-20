@@ -1,0 +1,186 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Component: Tags
+   ==========================================================================
+   Path in @import architecture: styles/components/tags.css
+   Depends on: tokens/color.css, tokens/typography.css, tokens/state.css,
+   tokens/motion.css
+
+   Canonical implementation — see assets/design instructions/first
+   Built/smith-collaborative-tags.html for the reference demo. Full pill
+   shape, not --radius — a tag is a standalone, individually-bounded
+   token, unlike the segmented control's one joined boundary. Three
+   kinds: status (semantic, tinted), category (neutral, bordered),
+   interactive (removable / selectable).
+   ========================================================================== */
+
+.t {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-heading, sans-serif);
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.t-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Status tags: tint bg + colored dot (non-text, 3:1 is enough) +
+   Charcoal text (always safe) — text never carries the status hue. */
+.t-success {
+  background: var(--color-status-success-tint, #E3F1EA);
+  color: var(--color-charcoal, #1A1A1A);
+}
+.t-success .t-dot {
+  background: var(--color-status-success, #2E7D5B);
+}
+
+.t-warning {
+  background: var(--color-status-warning-tint, #FBEEDD);
+  color: var(--color-charcoal, #1A1A1A);
+}
+.t-warning .t-dot {
+  background: var(--color-status-warning, #B8722A);
+}
+
+.t-error {
+  background: var(--color-status-error-tint, #F6D9DC);
+  color: var(--color-charcoal, #1A1A1A);
+}
+.t-error .t-dot {
+  background: var(--color-status-error, #E4384B);
+}
+
+.t-info {
+  background: var(--color-status-info-tint, #E4EDF5);
+  color: var(--color-charcoal, #1A1A1A);
+}
+.t-info .t-dot {
+  background: var(--color-status-info, #2E6199);
+}
+
+.t-neutral {
+  background: var(--color-status-neutral-tint, #EFEDE9);
+  color: var(--color-charcoal, #1A1A1A);
+}
+.t-neutral .t-dot {
+  background: var(--color-status-neutral, #6B675F);
+}
+
+/* Category tags: neutral, bordered, no status meaning — visually
+   quieter than status tags so mixing both doesn't force every label
+   to be read as a status signal. */
+.t-category {
+  background: var(--color-white, #fff);
+  border-color: var(--field-border, #8C8983);
+  color: var(--color-charcoal, #1A1A1A);
+}
+
+/* Removable tags */
+.t-removable {
+  background: var(--color-white, #fff);
+  border-color: var(--field-border, #8C8983);
+  color: var(--color-charcoal, #1A1A1A);
+  padding-right: 5px;
+}
+
+.t-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-slate, #8C8983);
+  margin-left: 2px;
+  padding: 0;
+}
+
+.t-x svg {
+  width: 11px;
+  height: 11px;
+}
+
+.t-x:hover {
+  background: var(--color-blush, #F6D9DC);
+  color: var(--color-deep-red, #B8232F);
+}
+
+.t-x:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+/* Selectable / filter tags — a real hidden checkbox drives the state,
+   so it's keyboard- and screen-reader-accessible without custom ARIA. */
+.t-select {
+  position: relative;
+  cursor: pointer;
+  background: var(--color-white, #fff);
+  border-color: var(--field-border, #8C8983);
+  color: var(--color-charcoal, #1A1A1A);
+}
+
+.t-select input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.t-select:hover input:not(:disabled):not(:checked) ~ * {
+  border-color: var(--color-deep-red, #B8232F);
+}
+
+.t-select:has(input:checked) {
+  background: var(--color-deep-red, #B8232F);
+  border-color: var(--color-deep-red, #B8232F);
+  color: var(--color-white, #fff);
+}
+
+.t-select:hover:has(input:checked) {
+  background: #961C26;
+  border-color: #961C26;
+}
+
+.t-select:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+.t-select:has(input:disabled) {
+  background: var(--disabled-bg, #F1EFEA);
+  border-color: var(--disabled-border, #C4C1BC);
+  color: var(--disabled-text, #A39D93);
+  cursor: not-allowed;
+}
+
+.t-select .t-check {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transform: scale(.6);
+  transition:
+    opacity var(--duration-fast, 120ms) var(--ease-standard, ease),
+    transform var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.t-select:has(input:checked) .t-check {
+  opacity: 1;
+  transform: scale(1);
+}

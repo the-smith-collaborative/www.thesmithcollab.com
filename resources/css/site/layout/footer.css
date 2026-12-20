@@ -1,0 +1,39 @@
+/* Footer: link columns, social links, legal bar. */
+.site-footer { margin-top: auto; }
+.site-footer { background: #F4F2EF; border-top: 1px solid var(--color-silver, #C4C1BC); padding-block: var(--space-7) var(--space-6); font-size: 0.875rem; color: var(--color-charcoal); }
+.footer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6) var(--space-5); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-silver, #C4C1BC); }
+@media (min-width: 900px) {
+    .footer-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.footer-heading { font-size: 0.9375rem; font-weight: 700; margin: 0 0 var(--space-3); }
+.footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.footer-col a { color: var(--color-charcoal); text-decoration: none; }
+.footer-col a:hover { color: var(--color-deep-red, #B8232F); text-decoration: underline; }
+.footer-col address { font-style: normal; line-height: 1.6; }
+.footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); padding-top: var(--space-2); font-size: 0.8125rem; color: #5B5854; }
+.footer-legal p { margin: 0; }
+.footer-social { grid-column: 1 / -1; margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: 0.9375rem; }
+.footer-social a { color: var(--color-charcoal); font-weight: 600; }
+.footer-links { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+.footer-links a { color: var(--color-charcoal); text-decoration: none; }
+.footer-links a:hover { color: var(--color-deep-red, #B8232F); text-decoration: underline; }
+
+/* Staff sign-in: the little crab at the end of the legal row. */
+.site-footer .footer-end { display: flex; align-items: center; gap: var(--space-2); }
+.site-footer .staff-crab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  border-radius: 50%;
+  opacity: .55;
+  transition: opacity var(--duration-fast, .15s) ease, transform var(--duration-fast, .15s) ease;
+}
+.site-footer .staff-crab:hover,
+.site-footer .staff-crab:focus-visible { opacity: 1; transform: rotate(-8deg); }
+.site-footer .staff-crab img { display: block; width: 24px; height: 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .site-footer .staff-crab:hover, .site-footer .staff-crab:focus-visible { transform: none; }
+}

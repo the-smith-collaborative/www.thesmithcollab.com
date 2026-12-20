@@ -1,0 +1,47 @@
+/*
+  The Smith Collaborative: site stylesheet entry.
+  Vite inlines every @import below into one minified file for production.
+
+  1. design-system/  Tokens, theme surfaces and components (locked decisions).
+  2. site/layout/    Page shell, header, footer, back-to-top.
+  3. site/shared/    Utilities and form pieces used on more than one page.
+  4. site/pages/     One file per page, scoped to body.page-<name>.
+*/
+
+/* 1. Design system */
+@import "./design-system/tokens/typography.css";
+@import "./design-system/tokens/color.css";
+@import "./design-system/tokens/spacing.css";
+@import "./design-system/tokens/state.css";
+@import "./design-system/tokens/motion.css";
+@import "./design-system/theme/surfaces.css";
+@import "./design-system/components/buttons.css";
+@import "./design-system/components/form-fields.css";
+@import "./design-system/components/toggle-switch.css";
+@import "./design-system/components/tags.css";
+@import "./design-system/components/tabs.css";
+@import "./design-system/components/overlay-scrim.css";
+@import "./design-system/components/cards.css";
+@import "./design-system/components/accordion.css";
+
+/* 2. Layout */
+@import "./site/layout/base.css";
+@import "./site/layout/header.css";
+@import "./site/layout/footer.css";
+@import "./site/layout/back-to-top.css";
+
+/* 3. Shared */
+@import "./site/shared/utilities.css";
+@import "./site/shared/forms.css";
+
+/* 4. Pages */
+@import "./site/pages/home.css";
+@import "./site/pages/about.css";
+@import "./site/pages/leadership.css";
+@import "./site/pages/capacity.css";
+@import "./site/pages/work.css";
+@import "./site/pages/pricing.css";
+@import "./site/pages/contact.css";
+@import "./site/pages/internship.css";
+@import "./site/pages/legal-docs.css";
+@import "./site/pages/sitemap.css";

@@ -1,0 +1,85 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Module: Color
+   ==========================================================================
+   Path in @import architecture: styles/tokens/color.css
+
+   Scope: raw brand palette and status hues only. No surface/theme logic
+   lives here — surface-scoped classes (--surface-bg/-fg/-border and the
+   .surface-* variants) live in styles/theme/surfaces.css and consume
+   these tokens, they don't define new color values of their own.
+
+   Per architecture pattern: color is fully decoupled from typography.
+   This module contains no font, size, or spacing values.
+
+   TODO (unresolved / not yet locked):
+   - The five status colors (success/warning/error/info/neutral) do not
+     have confirmed hex values on record. The four below other than
+     error are a working proposal, not a decision — do not treat as
+     final. Error is locked to Crimson.
+   - Tags' tint backgrounds (styles/tokens/*) derived from these status
+     hues will need regenerating if the hues themselves change.
+
+   VERIFIED (contrast only — hex values themselves still await sign-off):
+   - Every status-hue dot clears the 3:1 non-text minimum against both
+     white and its own tint background: success 5.00:1 / 4.29:1,
+     warning 3.83:1 / 3.35:1, error 4.23:1 / 3.20:1, info 6.39:1 /
+     5.40:1, neutral 5.63:1 / 4.81:1. None of these are close enough to
+     3:1 to need adjustment on contrast grounds alone — if these hues
+     change, re-run this check, don't assume it still holds.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------
+   1. Brand palette — locked
+   -------------------------------------------------------------------- */
+
+:root {
+  --color-crimson:   #E4384B;
+  --color-deep-red:  #B8232F;
+  --color-blush:     #F6D9DC;  /* = crimson's tint, used directly, not regenerated */
+  --color-silver:    #C4C1BC; /* decorative borders/dividers only — see rationale below */
+  --color-slate:     #8C8983; /* fails AA for body text (3.49:1); fine for non-text UI (3:1) */
+  --color-charcoal:  #1A1A1A;
+  --color-white:     #FFFFFF;
+}
+
+
+/* --------------------------------------------------------------------
+   2. Status hues — PROPOSED, not locked (see TODO above)
+   -------------------------------------------------------------------- */
+
+:root {
+  --color-status-success: #2E7D5B;
+  --color-status-warning: #B8722A;
+  --color-status-error:   #E4384B; /* = --color-crimson, locked */
+  --color-status-info:    #2E6199;
+  --color-status-neutral: #6B675F;
+
+  /* Tint backgrounds for tags/badges — light versions of the hues above,
+     generated to sit near-white so status hue only ever needs to clear
+     3:1 (dot/icon use), never 4.5:1 (text use). Error reuses --color-blush
+     directly since that's already the locked tint of Crimson. */
+  --color-status-success-tint: #E3F1EA;
+  --color-status-warning-tint: #FBEEDD;
+  --color-status-error-tint:   #F6D9DC; /* = --color-blush */
+  --color-status-info-tint:    #E4EDF5;
+  --color-status-neutral-tint: #EFEDE9;
+}
+
+
+/* --------------------------------------------------------------------
+   3. Interactive-border rationale (documented here, not a separate token
+      set — this module is where the two "grays" get explained so a
+      component author doesn't reach for the wrong one)
+   -------------------------------------------------------------------- */
+
+/*
+   --color-silver (#C4C1BC) measures ~1.8:1 against white — well under
+   the 3:1 WCAG minimum for interactive component borders (inputs,
+   checkboxes, selects, focusable cards). It is correct ONLY for
+   decorative, non-interactive borders: card edges, dividers, table
+   rules. Interactive borders use --color-field-border, defined in
+   styles/tokens/state.css alongside the other interaction tokens,
+   since it's functionally a state/affordance token, not a palette color.
+*/

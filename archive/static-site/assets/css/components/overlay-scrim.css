@@ -1,0 +1,101 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Component: Overlay / Scrim
+   ==========================================================================
+   Path in @import architecture: styles/components/overlay-scrim.css
+   Depends on: tokens/color.css, tokens/typography.css, tokens/state.css,
+   components/buttons.css
+   Pairs with: assets/js/components/overlay-scrim.js (behavior — focus
+   trap, Escape/scrim-click to close, focus returns to the trigger on
+   close, background made inert while open. This file is style only.)
+
+   Canonical implementation — see assets/design instructions/first
+   Built/smith-collaborative-overlay-scrim.html for the reference demo
+   and full rationale. No native HTML element handles modal behavior on
+   its own, so the JS file rebuilds what a native <dialog> gives for
+   free: focus trapped inside while open, Escape and scrim-click both
+   close it, focus returns to whatever opened it.
+   ========================================================================== */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 26, 26, .55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+
+.scrim.open {
+  display: flex;
+}
+
+.dialog {
+  background: var(--color-white, #fff);
+  border-radius: var(--radius, 6px);
+  box-shadow: 0 20px 50px rgba(26, 26, 26, .25);
+  max-width: 420px;
+  width: 100%;
+  padding: 24px;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.dialog-header h2 {
+  font-family: var(--font-family-heading, sans-serif);
+  font-weight: var(--weight-h6, 600);
+  font-size: var(--font-h6, 0.9375rem);
+  line-height: var(--leading-h6, 1.35);
+  margin: 0;
+}
+
+.dialog-close {
+  background: transparent;
+  border: none;
+  color: var(--color-slate, #8C8983);
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--duration-fast, 120ms) var(--ease-standard, ease), color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+.dialog-close:hover {
+  background: var(--color-blush, #F6D9DC);
+  color: var(--color-deep-red, #B8232F);
+}
+
+.dialog-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+.dialog-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dialog-body {
+  font-size: var(--font-body-sm, 0.875rem);
+  line-height: var(--leading-body-sm, 1.5);
+  color: #3A3835;
+  margin-bottom: 22px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

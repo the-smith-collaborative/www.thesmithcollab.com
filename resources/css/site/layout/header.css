@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Site header: large on load, compact after scrolling (see resources/js/app.js).
+
+   Why it's fixed, not sticky: a sticky header sits in the page flow, so
+   shrinking it pulled the content up about 70px. The browser's scroll
+   anchoring then moved the scroll position back under the threshold, the
+   header grew again, and it looped. A fixed header with its full height
+   reserved on <body> can change size without moving anything else.
+
+   Without JS (no .js class on <html>) the header stays sticky and full
+   size, and the nav wraps under the logo.
+   ========================================================================== */
+
+:root {
+    --header-logo: 88px;
+    --header-logo-compact: 40px;
+    /* Full header height. app.js measures the real value and overrides this;
+       the calc is the fallback until then (logo + padding + bottom border). */
+    --header-h: calc(var(--header-logo) + 2 * var(--space-5) + 1px);
+    --header-h-compact: calc(var(--header-logo-compact) + 2 * var(--space-2) + 1px);
+}
+
+/* Anchor links (#what-we-do, #companies) land below the compact header. */
+html { scroll-padding-top: calc(var(--header-h-compact) + var(--space-4)); }
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--color-white, #fff);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--color-silver, #C4C1BC);
+    transition:
+        padding var(--duration-slow, 240ms) var(--ease-standard, ease),
+        box-shadow var(--duration-slow, 240ms) var(--ease-standard, ease);
+}
+.site-header.is-scrolled { padding-block: var(--space-2); box-shadow: 0 6px 18px rgba(26, 26, 26, .08); }
+
+.js body { padding-top: var(--header-h); }
+.js .site-header { position: fixed; inset: 0 0 auto; }
+
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+html:not(.js) .site-header .wrap { flex-wrap: wrap; }
+.site-brand { display: flex; align-items: center; gap: var(--space-4); min-width: 0; color: var(--color-charcoal, #1A1A1A); text-decoration: none; }
+.site-brand:focus-visible { outline: none; border-radius: var(--radius, 6px); box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65)); }
+
+.site-name { font-family: "Open Sans", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.01em; transition: font-size var(--duration-slow, 240ms) var(--ease-standard, ease); }
+.site-header.is-scrolled .site-name { font-size: 1.0625rem; }
+
+.site-header img {
+    height: var(--header-logo);
+    width: auto;
+    flex-shrink: 0;
+    transition: height var(--duration-slow, 240ms) var(--ease-standard, ease);
+    animation: header-enter .9s cubic-bezier(.2, .7, .2, 1) both;
+}
+.site-header.is-scrolled img { height: var(--header-logo-compact); }
+@keyframes header-enter { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+
+/* app.js adds this for one frame while it measures the full height. */
+.site-header.is-measuring,
+.site-header.is-measuring * { transition: none !important; }
+
+.site-nav a { padding-block: var(--space-1); border-radius: var(--radius, 6px); }
+.site-nav a:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65)); }
+.site-nav .nav-current { color: var(--color-deep-red, #B8232F); }
+
+/* Menu button: hidden on wide screens and when JS is off. */
+.nav-toggle { display: none; }
+
+
+/* --------------------------------------------------------------------
+   Below 900px: the nav collapses behind a Menu button and opens as a
+   panel under the header bar (disclosure pattern: aria-expanded on the
+   button, Escape closes and returns focus).
+   -------------------------------------------------------------------- */
+
+@media (max-width: 899px) {
+    :root {
+        --header-logo: 64px;
+        --header-logo-compact: 40px;
+    }
+
+    .site-name { font-size: 1.125rem; }
+    .site-header.is-scrolled .site-name { font-size: 1rem; }
+
+    .js .nav-toggle {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 44px;
+        padding: 0 var(--space-4);
+        border: 1.5px solid var(--field-border, #8C8983);
+        border-radius: var(--radius, 6px);
+        background: var(--color-white, #fff);
+        color: var(--color-charcoal, #1A1A1A);
+        font-family: var(--font-family-heading, sans-serif);
+        font-size: var(--font-body-sm, 0.875rem);
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: border-color var(--duration-fast, 120ms) var(--ease-standard, ease), box-shadow var(--duration-fast, 120ms) var(--ease-standard, ease);
+    }
+    .js .nav-toggle:hover { border-color: var(--color-charcoal, #1A1A1A); }
+    .js .nav-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65)); }
+
+    /* Three-line icon that turns into an X when open. */
+    .nav-toggle-icon,
+    .nav-toggle-icon span,
+    .nav-toggle-icon::before,
+    .nav-toggle-icon::after { display: block; width: 18px; height: 2px; border-radius: 1px; background: currentColor; }
+    .nav-toggle-icon { position: relative; background: none; }
+    .nav-toggle-icon::before,
+    .nav-toggle-icon::after { content: ""; position: absolute; left: 0; transition: transform var(--duration-base, 180ms) var(--ease-standard, ease), top var(--duration-base, 180ms) var(--ease-standard, ease); }
+    .nav-toggle-icon::before { top: -6px; }
+    .nav-toggle-icon::after { top: 6px; }
+    .nav-toggle-icon span { transition: opacity var(--duration-fast, 120ms) var(--ease-standard, ease); }
+    .nav-toggle[aria-expanded="true"] .nav-toggle-icon span { opacity: 0; }
+    .nav-toggle[aria-expanded="true"] .nav-toggle-icon::before { top: 0; transform: rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] .nav-toggle-icon::after { top: 0; transform: rotate(-45deg); }
+
+    /* The panel is positioned under the bar, so opening it doesn't change
+       the header's own height (or the space reserved for it). */
+    .js .site-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        padding: var(--space-2) var(--space-5) var(--space-4);
+        background: var(--color-white, #fff);
+        border-bottom: 1px solid var(--color-silver, #C4C1BC);
+        box-shadow: 0 12px 24px rgba(26, 26, 26, .10);
+    }
+    .js .site-nav:not(.is-open) { display: none; }
+
+    .js .site-nav a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 var(--space-3);
+        border-bottom: 1px solid var(--color-blush, #F6D9DC);
+        font-size: 1.0625rem;
+    }
+    .js .site-nav a:last-child { border-bottom: 0; }
+    .js .site-nav .nav-current { box-shadow: inset 3px 0 0 var(--color-deep-red, #B8232F); }
+    .js .site-nav .nav-current:focus-visible { box-shadow: inset 3px 0 0 var(--color-deep-red, #B8232F), 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65)); }
+}
+
+/* Small phones (under 380px): icon-only menu button (the label stays for
+   screen readers) and a slightly smaller logo, so the name doesn't collide. */
+@media (max-width: 379px) {
+    :root { --header-logo: 56px; }
+    .site-brand { gap: var(--space-3); }
+    .js .nav-toggle { width: 44px; padding: 0; justify-content: center; }
+    .nav-toggle-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header, .site-header img, .site-name { transition: none; animation: none; }
+}

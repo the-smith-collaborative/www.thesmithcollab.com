@@ -1,0 +1,88 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Module: Motion
+   ==========================================================================
+   Path in @import architecture: styles/tokens/motion.css
+   (site copy lives at assets/css/tokens/motion.css)
+
+   Scope: transition duration and easing tokens, plus the one global
+   behavior tied directly to them — the prefers-reduced-motion override.
+   No color, no type, no spacing — this module only answers "how long"
+   and "what curve," per the same decoupling rule the other token
+   modules follow. Components (Buttons, Cards, Accordion, ...) apply
+   these values to their own properties; this file doesn't touch any
+   component's background/border/transform directly.
+
+   Why this exists: duration and easing had drifted per-component
+   before this file — Buttons used 120ms color/border transitions with
+   a separate 40ms press-down, the Accordion used 180ms for its panel
+   and 160ms for its chevron, and the same Buttons markup rebuilt on
+   the theme-test page used a flat 160ms for everything including the
+   press. None of those were wrong in isolation; the drift itself was
+   what read as inconsistent between components.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------
+   1. Duration — three general-purpose speeds plus one deliberate
+   exception. Under ~100ms reads as "no transition"; past ~400ms starts
+   to feel like it's in the user's way rather than assisting them.
+   -------------------------------------------------------------------- */
+
+:root {
+  --duration-fast: 120ms;   /* color/border/box-shadow micro-interactions: hover, focus-visible */
+  --duration-base: 180ms;   /* default for spatial change: accordion expand/collapse, card lift */
+  --duration-slow: 240ms;   /* larger movement only — not yet used by a shipped component; flag if that changes */
+
+  /* Deliberate exception, not a fourth "speed": Buttons' :active
+     press-down. This is meant to feel like a mechanical click
+     registering, not an eased transition — keep it fast and linear,
+     don't route it through an easing curve or lengthen it to match
+     the other three. */
+  --duration-instant: 40ms;
+}
+
+
+/* --------------------------------------------------------------------
+   2. Easing
+   -------------------------------------------------------------------- */
+
+:root {
+  /* Default for most transitions — accelerate then decelerate,
+     matches how the eye expects a moving thing to start and stop.
+     Use this unless a component has a specific reason to reach for
+     one of the two below. */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Entrances/expansions — accordion panel opening, a panel/card
+     appearing. Starts fast, settles gently: reads as "arriving." */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Exits/collapses — accordion panel closing. Starts slow, leaves
+     quickly: reads as "departing," the inverse of --ease-out rather
+     than a separate decision. */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+
+/* --------------------------------------------------------------------
+   3. Reduced motion — global, not per-component. Bundled here rather
+   than left for each component to remember on its own, same reasoning
+   as Typography bundling its semantic classes alongside its tokens:
+   this is the one behavior that belongs with the tokens it governs.
+
+   Collapses to nearly-zero rather than `none` so JS that listens for
+   `transitionend`/`animationend` (none currently in this system, but
+   a future component might) doesn't silently break.
+   -------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

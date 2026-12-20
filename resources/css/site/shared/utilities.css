@@ -1,0 +1,26 @@
+/* Rules used identically on more than one page. */
+@keyframes hero-glow { 0% { transform: translate3d(-4%, -2%, 0) scale(1); } 100% { transform: translate3d(5%, 4%, 0) scale(1.1); } }
+.label-caps { font-size: 0.75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #5B5854; }
+.text-link { color: var(--color-deep-red, #B8232F); font-weight: 700; text-decoration: none; }
+.text-link:hover, .text-link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.split h2 { margin: var(--space-3) 0 0; }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-5); margin-bottom: var(--space-7); }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.nav-current { text-decoration: underline; text-underline-offset: 4px; }
+.detail-list { margin: 0; border-top: 1px solid var(--color-silver, #C4C1BC); }
+.detail-list dd { margin: 0; line-height: 1.6; }
+.field-row { display: grid; gap: 0 var(--space-5); grid-template-columns: 1fr; }
+@media (min-width: 600px) {
+    .field-row { grid-template-columns: 1fr 1fr; }
+}
+.choice-group { border: 0; padding: 0; margin: 0 0 var(--space-6); min-width: 0; }
+.choice-group legend { padding: 0; margin-bottom: var(--space-3); }
+.choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choice { position: relative; }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice span { display: inline-block; padding: var(--space-2) var(--space-4); border: 1px solid var(--field-border, #8C8983); border-radius: var(--radius, 6px); font-size: 0.9375rem; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.choice span:hover { border-color: var(--color-charcoal, #1A1A1A); }
+.choice input:checked + span { background: var(--color-charcoal, #1A1A1A); border-color: var(--color-charcoal, #1A1A1A); color: var(--color-white, #fff); }
+.choice input:focus-visible + span { box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65)); }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); margin-top: var(--space-7); }
+.form-status { margin: 0; font-weight: 600; min-height: 1.5em; }

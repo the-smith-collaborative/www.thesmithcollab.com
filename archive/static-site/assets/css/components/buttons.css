@@ -1,0 +1,215 @@
+/* ==========================================================================
+   thesmithcollab.com — Design Token System
+   Component: Buttons
+   ==========================================================================
+   Path in @import architecture: styles/components/buttons.css
+   (site copy lives at assets/css/components/buttons.css)
+   Depends on: tokens/color.css, tokens/typography.css, tokens/spacing.css,
+   tokens/state.css, tokens/motion.css
+
+   Canonical implementation — the source of truth this component ships
+   from. assets/design instructions/first Built/smith-collaborative-
+   buttons.html is a separate, intentionally self-contained reference
+   copy (see build/README.md); it re-declares its own token values so
+   it works standalone with no build step, and is not auto-synced with
+   this file. If the two drift, this file is the one that reaches
+   production — treat the demo as documentation, not the source.
+
+   Primary uses Deep-Red, not Crimson: Crimson fails AA at button-text
+   sizes (4.23:1), Deep-Red clears it (6.33:1). Disabled is one flat
+   token set shared with Form fields, not a per-component opacity
+   value. See the reference demo for the full design rationale.
+   ========================================================================== */
+
+.btn {
+  font-family: var(--font-family-heading, sans-serif);
+  font-weight: 700;
+  font-size: var(--font-body-sm, 0.875rem);
+  line-height: 1;
+  border-radius: var(--radius, 6px);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, .5rem);
+  padding: calc(var(--space-3, .75rem) - 1.5px) calc(var(--space-4, 1rem) - 1.5px);
+  text-decoration: none;
+  white-space: nowrap;
+  /* Color/border/shadow on --duration-fast + --ease-standard; the
+     press-down stays on --duration-instant and linear so it reads as
+     a mechanical click, not an eased move. */
+  transition:
+    background-color var(--duration-fast, 120ms) var(--ease-standard, ease),
+    border-color var(--duration-fast, 120ms) var(--ease-standard, ease),
+    color var(--duration-fast, 120ms) var(--ease-standard, ease),
+    box-shadow var(--duration-fast, 120ms) var(--ease-standard, ease),
+    transform var(--duration-instant, 40ms) linear;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(184, 35, 47, .65));
+}
+
+.btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+
+/* --------------------------------------------------------------------
+   Variants
+   -------------------------------------------------------------------- */
+
+.btn-primary {
+  background: var(--color-deep-red, #B8232F);
+  border-color: var(--color-deep-red, #B8232F);
+  color: var(--color-white, #fff);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #961C26;
+  border-color: #961C26;
+}
+
+.btn-primary:active:not(:disabled) {
+  background: #7A171E;
+}
+
+.btn-secondary {
+  background: var(--color-white, #fff);
+  border-color: var(--color-charcoal, #1A1A1A);
+  color: var(--color-charcoal, #1A1A1A);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--color-blush, #F6D9DC);
+}
+
+.btn-secondary:active:not(:disabled) {
+  background: #EFC3C8;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-deep-red, #B8232F);
+  padding-left: var(--space-2, .5rem);
+  padding-right: var(--space-2, .5rem);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-blush, #F6D9DC);
+}
+
+.btn-ghost:active:not(:disabled) {
+  background: #EFC3C8;
+}
+
+/* On-dark surface: Charcoal only. White on Charcoal is 17.4:1.
+   Crimson deliberately excluded here even though it's a "dark-ish"
+   surface — surfaces.css documents Crimson as large-text/non-text
+   only (white on Crimson is 4.23:1, fails AA for normal text), and a
+   Ghost button's label is normal-sized text. Don't place a Ghost
+   button directly on a raw .surface-crimson background; use it on
+   Charcoal, or on Crimson only behind a large-text treatment. */
+.surface-charcoal .btn-ghost {
+  color: var(--color-white, #fff);
+}
+
+/* Danger — outline-only, never a solid fill; Primary stays the
+   system's one solid-red button. Crimson carries the border/icon
+   (non-text, 3:1 is enough), Deep-Red carries the label (needs 4.5:1,
+   Crimson doesn't clear it). */
+.btn-danger {
+  background: var(--color-white, #fff);
+  border-color: var(--color-crimson, #E4384B);
+  color: var(--color-deep-red, #B8232F);
+}
+
+.btn-danger svg {
+  stroke: var(--color-crimson, #E4384B);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--color-blush, #F6D9DC);
+}
+
+.btn-danger:active:not(:disabled) {
+  background: #EFC3C8;
+}
+
+.btn-danger:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring-danger, rgba(228, 56, 75, .85));
+}
+
+
+/* --------------------------------------------------------------------
+   Sizes
+   -------------------------------------------------------------------- */
+
+.btn-sm {
+  padding: calc(var(--space-2, .5rem) - 1.5px) calc(var(--space-3, .75rem) - 1.5px);
+  font-size: 12.5px;
+}
+
+.btn-lg {
+  padding: calc(var(--space-4, 1rem) - 1.5px) calc(var(--space-5, 1.5rem) - 1.5px);
+  font-size: 15px;
+}
+
+
+/* --------------------------------------------------------------------
+   Disabled &amp; loading — flat, colorless, shared with Form fields.
+   Ghost stays transparent even disabled since it's never filled in
+   any other state either. Loading is exempt: it's "busy," not
+   "unavailable," and keeps real color so the spinner reads against it.
+   -------------------------------------------------------------------- */
+
+.btn:disabled {
+  color: var(--disabled-text, #A39D93);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled {
+  background: var(--disabled-bg, #F1EFEA);
+  border-color: var(--disabled-border, #C4C1BC);
+}
+
+.btn-danger:disabled svg {
+  stroke: var(--disabled-text, #A39D93);
+}
+
+.btn.is-loading:disabled {
+  color: inherit;
+  cursor: wait;
+}
+
+.btn-primary.is-loading:disabled {
+  background: var(--color-deep-red, #B8232F);
+  border-color: var(--color-deep-red, #B8232F);
+  color: var(--color-white, #fff);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  animation: btn-spin .7s linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
