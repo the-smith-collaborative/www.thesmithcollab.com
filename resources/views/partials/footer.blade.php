@@ -6,7 +6,7 @@
                 <ul>
                     <li><a href="https://rastanicreatives.com" target="_blank" rel="noopener">Ras'tani Creatives</a></li>
                     <li><a href="https://montegoanalytics.com" target="_blank" rel="noopener">Montego Analytics</a></li>
-                    <li><a href="https://joycerealty.com" target="_blank" rel="noopener">Joyce Realty</a></li>
+                    <li><a href="https://joycerealtyllc.com" target="_blank" rel="noopener">Joyce Realty</a></li>
                     <li><a href="https://smithempowers.com" target="_blank" rel="noopener">SMITH Foundation</a></li>
                 </ul>
             </section>

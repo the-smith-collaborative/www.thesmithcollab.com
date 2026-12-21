@@ -37,7 +37,7 @@
                     <ul>
                         <li><a href="https://rastanicreatives.com" target="_blank" rel="noopener">Ras&rsquo;tani Creatives <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a><span>Brand and creative development</span></li>
                         <li><a href="https://montegoanalytics.com" target="_blank" rel="noopener">Montego Analytics <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a><span>Data strategy, dashboards, and custom apps</span></li>
-                        <li><a href="https://joycerealty.com" target="_blank" rel="noopener">Joyce Realty <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a><span>Real estate, affordable housing, and training programs</span></li>
+                        <li><a href="https://joycerealtyllc.com" target="_blank" rel="noopener">Joyce Realty <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a><span>Real estate, affordable housing, and training programs</span></li>
                         <li><a href="https://smithempowers.com" target="_blank" rel="noopener">SMITH Foundation <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a><span>A nonprofit focused on STEAM</span></li>
                     </ul>
                 </section>

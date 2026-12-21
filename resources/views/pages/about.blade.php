@@ -107,9 +107,9 @@
                 </article>
                 <article class="holding">
                     <div class="holding-logo"><img src="{{ asset('img/joyce-realty-lion.png') }}" alt="" width="435" height="480" loading="lazy"></div>
-                    <h3 class="h4"><a href="https://joycerealty.com" target="_blank" rel="noopener">Joyce Realty<span class="visually-hidden"> (opens in a new tab)</span></a></h3>
+                    <h3 class="h4"><a href="https://joycerealtyllc.com" target="_blank" rel="noopener">Joyce Realty<span class="visually-hidden"> (opens in a new tab)</span></a></h3>
                     <p>Real estate flips, affordable housing, and construction-based training programs.</p>
-                    <p class="url">joycerealty.com <span aria-hidden="true">&#8599;</span></p>
+                    <p class="url">joycerealtyllc.com <span aria-hidden="true">&#8599;</span></p>
                 </article>
                 <article class="holding">
                     <div class="holding-logo"><img src="{{ asset('img/smith-foundation-logo.png') }}" alt="" width="188" height="240" loading="lazy"></div>

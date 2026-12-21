@@ -104,10 +104,10 @@
                 <li class="co-row">
                     <span class="co-logo"><img src="{{ asset('img/joyce-realty-lion.png') }}" alt="" width="435" height="480" loading="lazy"></span>
                     <span class="co-text">
-                        <a class="co-link" href="https://joycerealty.com" target="_blank" rel="noopener"><span class="co-name">Joyce Realty</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+                        <a class="co-link" href="https://joycerealtyllc.com" target="_blank" rel="noopener"><span class="co-name">Joyce Realty</span><span class="visually-hidden"> (opens in a new tab)</span></a>
                         <span class="co-desc">Real estate flips, affordable housing, and construction-based training programs.</span>
                     </span>
-                    <span class="co-url" aria-hidden="true">joycerealty.com <span class="co-arrow">&#8599;</span></span>
+                    <span class="co-url" aria-hidden="true">joycerealtyllc.com <span class="co-arrow">&#8599;</span></span>
                 </li>
                 <li class="co-row">
                     <span class="co-logo"><img src="{{ asset('img/smith-foundation-logo.png') }}" alt="" width="188" height="240" loading="lazy"></span>
